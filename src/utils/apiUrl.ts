@@ -82,6 +82,15 @@ export const API_URL = {
 
 const FAQ_API_BASE = `${API_BASE}/faqs`;
 
+export const INVITE_API = {
+  LIST: `${API_BASE}/invites`,
+  CREATE: `${API_BASE}/invites`,
+  RESEND: `${API_BASE}/invites/:inviteId/resend`,
+  CANCEL: `${API_BASE}/invites/:inviteId`,
+  GET_BY_TOKEN: `${API_BASE}/invites/token/:token`,
+  ACCEPT: `${API_BASE}/invites/accept`,
+};
+
 export const FAQ_API = {
   GET_ALL_FAQS: `${FAQ_API_BASE}/`,
   CREATE_FAQ: `${FAQ_API_BASE}/`,
