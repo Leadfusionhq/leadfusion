@@ -4,10 +4,11 @@ import { useState } from "react";
 import UserTable from "@/components/admin-dashboard/user-management/User/Users";
 import AdminTable from "@/components/admin-dashboard/user-management/Admin/Admin";
 import UnverifiedUsersTable from "@/components/admin-dashboard/user-management/User/UnverifiedUsers";
-import { Users, ShieldCheck, UserX } from "lucide-react";
+import InviteUsers from "@/components/admin-dashboard/user-management/User/InviteUsers";
+import { Users, ShieldCheck, UserX, Mail } from "lucide-react";
 
 export default function UserManagementClient() {
-    const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'unverified'>('users');
+    const [activeTab, setActiveTab] = useState<'users' | 'admins' | 'unverified' | 'invites'>('users');
 
     return (
         <div className="space-y-6">
@@ -50,6 +51,16 @@ export default function UserManagementClient() {
                         <ShieldCheck size={16} />
                         Admins
                     </button>
+                    <button
+                        onClick={() => setActiveTab('invites')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === 'invites'
+                            ? 'bg-white text-gray-900 shadow-sm'
+                            : 'text-gray-500 hover:text-gray-700'
+                            }`}
+                    >
+                        <Mail size={16} />
+                        Invites
+                    </button>
                 </div>
             </div>
 
@@ -57,6 +68,7 @@ export default function UserManagementClient() {
                 {activeTab === 'users' && <UserTable />}
                 {activeTab === 'unverified' && <UnverifiedUsersTable />}
                 {activeTab === 'admins' && <AdminTable />}
+                {activeTab === 'invites' && <InviteUsers />}
             </div>
         </div>
     );
