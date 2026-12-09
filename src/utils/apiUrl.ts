@@ -82,6 +82,14 @@ export const API_URL = {
 
 const FAQ_API_BASE = `${API_BASE}/faqs`;
 
+export const ARCHIVE_API = {
+  PREVIEW: `${API_BASE}/archive/preview`,
+  RUN: `${API_BASE}/archive/run`,
+  LIST: `${API_BASE}/archive`,
+  RESTORE_USER: `${API_BASE}/archive/users/:id/restore`,
+  RESTORE_CAMPAIGN: `${API_BASE}/archive/campaigns/:id/restore`,
+};
+
 export const INVITE_API = {
   LIST: `${API_BASE}/invites`,
   CREATE: `${API_BASE}/invites`,
