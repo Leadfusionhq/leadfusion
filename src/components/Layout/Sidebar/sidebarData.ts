@@ -12,7 +12,8 @@ import {
   FileText,
   Search,
   Rocket,
-  CreditCard
+  CreditCard,
+  Archive
 } from 'lucide-react';
 
 export const adminSidebarItems: SidebarItem[] = [
@@ -43,6 +44,13 @@ export const adminSidebarItems: SidebarItem[] = [
       '/admin/campaigns/edit',
       '/admin/campaigns/add',
     ],
+    category: 'Management'
+  },
+  {
+    id: 'archive',
+    name: 'Archive',
+    icon: Archive,
+    link: '/admin/archive',
     category: 'Management'
   },
   {
