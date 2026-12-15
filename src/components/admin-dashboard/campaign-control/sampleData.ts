@@ -111,6 +111,7 @@ export const BUYERS: BuyerGroup[] = [
     campaigns: [
       { key: 'cmp-m8onz', name: 'Solar Leads', cmp: 'CMP-M8ONZ', filterSet: '1295', price: '$90', coverage: 'NJ, PA, NY', fedBy: 'Booking app + n8n Lead Locker / IL', on: true },
       { key: 'cmp-6g1em', name: 'Solar Leads', cmp: 'CMP-6G1EM', filterSet: '1291', price: '$[ ]', coverage: 'NJ, PA, NY', fedBy: 'Nothing posts here', fedByWarn: true, on: true },
+      { key: 'cmp-xwyo8', name: 'Illinois Campaign', cmp: 'CMP-XWYO8', filterSet: '[ ]', price: '$[ ]', coverage: 'Illinois', fedBy: 'Nothing posts here yet (new Dec 14)', fedByWarn: true, on: true },
     ],
   },
 ];
