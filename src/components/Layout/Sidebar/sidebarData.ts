@@ -13,7 +13,8 @@ import {
   Search,
   Rocket,
   CreditCard,
-  Archive
+  Archive,
+  SlidersHorizontal
 } from 'lucide-react';
 
 export const adminSidebarItems: SidebarItem[] = [
@@ -44,6 +45,13 @@ export const adminSidebarItems: SidebarItem[] = [
       '/admin/campaigns/edit',
       '/admin/campaigns/add',
     ],
+    category: 'Management'
+  },
+  {
+    id: 'campaign-control',
+    name: 'Campaign Control',
+    icon: SlidersHorizontal,
+    link: '/admin/campaign-control',
     category: 'Management'
   },
   {
