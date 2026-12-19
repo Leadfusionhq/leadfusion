@@ -57,7 +57,8 @@ const GUESS: Record<string, string[]> = {
 };
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-const CHUNK = 2000;
+const CHUNK = 2000;      // rows per send
+const BATCH = 20000;     // rows per database check / load step (about 15-20 seconds each)
 const th = 'px-3 py-2 font-medium text-left whitespace-nowrap';
 const td = 'px-3 py-1.5 text-gray-700 whitespace-nowrap';
 const input = 'border border-gray-300 rounded-lg px-3 py-2 text-sm w-full focus:outline-none focus:ring-2 focus:ring-gray-300';
@@ -88,6 +89,7 @@ export default function UploadWizard() {
   const [uploadId, setUploadId] = useState<number | null>(null);
   const [sent, setSent] = useState(0);
   const [busy, setBusy] = useState<'' | 'sending' | 'preview' | 'load' | 'cancel'>('');
+  const [step, setStep] = useState(0);
   const [result, setResult] = useState<{ counts: Counts; samples: Samples; key: string } | null>(null);
   const [error, setError] = useState('');
   const [confirmLoad, setConfirmLoad] = useState(false);
@@ -203,10 +205,18 @@ export default function UploadWizard() {
         }
         setUploadId(id);
       }
-      setBusy('preview');
+      setBusy('preview'); setStep(0);
       const body = { map: { ...map, ...(defaultState ? { default_state: defaultState } : {}) }, filter: { states: filter.states, zips: filter.zips } };
-      const r = await axiosWrapper('post', LIST_UPLOAD_API.PREVIEW.replace(':id', String(id)), body, token) as { counts: Counts; samples: Samples };
-      setResult({ counts: r.counts, samples: r.samples, key: JSON.stringify({ map, defaultState, filter, uploadId: id }) });
+      const last = data.rows.length + 1; // row numbers match the spreadsheet: data starts on line 2
+      const sum: Counts = { rows: 0, will_load: 0, new: 0, already_have: 0, opted_out: 0, fixed: 0, duplicate: 0, filtered: 0, rejected: 0 };
+      for (let from = 2; from <= last; from += BATCH) {
+        const to = Math.min(from + BATCH - 1, last);
+        const r = await axiosWrapper('post', LIST_UPLOAD_API.PREVIEW_BATCH.replace(':id', String(id)), { ...body, from, to }, token) as { counts: Counts };
+        (Object.keys(sum) as (keyof Counts)[]).forEach((k) => { sum[k] += Number(r.counts?.[k] || 0); });
+        setStep(to - 1);
+      }
+      const f = await axiosWrapper('post', LIST_UPLOAD_API.PREVIEW_FINISH.replace(':id', String(id)), body, token) as { samples: Samples };
+      setResult({ counts: sum, samples: f.samples, key: JSON.stringify({ map, defaultState, filter, uploadId: id }) });
     } catch (e) {
       setError(errText(e, 'Preview failed'));
     } finally {
@@ -217,8 +227,14 @@ export default function UploadWizard() {
   const load = async () => {
     if (!uploadId) return;
     try {
-      setBusy('load');
-      const r = await axiosWrapper('post', LIST_UPLOAD_API.COMMIT.replace(':id', String(uploadId)), {}, token) as { loaded: number; formatSaved: boolean };
+      setBusy('load'); setStep(0);
+      const last = (data?.rows.length || 0) + 1;
+      for (let from = 2; from <= last; from += BATCH) {
+        const to = Math.min(from + BATCH - 1, last);
+        await axiosWrapper('post', LIST_UPLOAD_API.COMMIT_BATCH.replace(':id', String(uploadId)), { from, to, first: from === 2 }, token);
+        setStep(to - 1);
+      }
+      const r = await axiosWrapper('post', LIST_UPLOAD_API.COMMIT_FINISH.replace(':id', String(uploadId)), {}, token) as { loaded: number; formatSaved: boolean };
       setDone({ loaded: r.loaded, formatSaved: r.formatSaved, list: list?.name || '' });
       setConfirmLoad(false);
       loadOptions();
@@ -265,7 +281,7 @@ export default function UploadWizard() {
         </label>
         {reading && <p className="text-sm text-gray-500 mt-2">Reading the file...</p>}
         {fileError && <p className="text-sm text-red-600 mt-2">{fileError}</p>}
-        {data && <p className="text-sm text-gray-600 mt-2">{data.rows.length.toLocaleString()} rows, {data.columns.length} columns.</p>}
+        {data && <p className="text-sm text-gray-600 mt-2">{data.rows.length.toLocaleString()} rows, {data.columns.length} columns.{data.rows.length > 100000 ? ` Big file: preview and load each take about ${Math.max(1, Math.round(data.rows.length / 20000 * 18 / 60))} minutes. Keep this page open.` : ''}</p>}
       </section>
 
       {/* 2. Supplier and list */}
@@ -303,7 +319,8 @@ export default function UploadWizard() {
                 </div>
               ) : (
                 <div className="mt-1 space-y-2 border border-gray-200 rounded-lg p-3">
-                  <input className={input} placeholder={`List name, e.g. ${supplier?.name || 'CompCurve'} Raw - Illinois`} value={newList.name} onChange={(e) => setNewList({ ...newList, name: e.target.value })} />
+                  <input className={input} placeholder="Source tag as it is in the files, e.g. CC_Raw" value={newList.name} onChange={(e) => setNewList({ ...newList, name: e.target.value })} />
+                  <p className="text-[11px] text-gray-500">Name the source, not the state. Each record's state and ZIP decide which campaigns can text it.</p>
                   <div className="flex gap-4 text-sm">
                     {(['raw', 'aged'] as const).map((t) => (
                       <label key={t} className="inline-flex items-center gap-1"><input type="radio" checked={newList.data_type === t} onChange={() => setNewList({ ...newList, data_type: t })} /> {t === 'raw' ? 'Raw' : 'Aged'}</label>
@@ -380,7 +397,7 @@ export default function UploadWizard() {
               {uploadId && <button onClick={() => cancelUpload(uploadId)} disabled={!!busy} className="px-4 py-2 rounded-lg border border-gray-300 text-sm disabled:opacity-50">Cancel this file</button>}
               <button onClick={runPreview} disabled={!ready || !!busy} className="px-4 py-2 rounded-lg bg-black text-white text-sm font-semibold disabled:opacity-50 inline-flex items-center gap-2">
                 <RefreshCw size={15} className={busy === 'sending' || busy === 'preview' ? 'animate-spin' : ''} />
-                {busy === 'sending' ? `Sending rows ${sent.toLocaleString()} / ${data.rows.length.toLocaleString()}` : busy === 'preview' ? 'Checking...' : result ? 'Preview again' : 'Preview'}
+                {busy === 'sending' ? `Sending rows ${sent.toLocaleString()} / ${data.rows.length.toLocaleString()}` : busy === 'preview' ? `Checking ${step.toLocaleString()} / ${data.rows.length.toLocaleString()}` : result ? 'Preview again' : 'Preview'}
               </button>
             </div>
           </div>
@@ -432,7 +449,7 @@ export default function UploadWizard() {
                 {confirmLoad ? (
                   <>
                     <span className="text-sm text-gray-800">Load {result.counts.will_load.toLocaleString()} homeowners into <b>{list?.name}</b>?</span>
-                    <button onClick={load} disabled={busy === 'load' || stale} className="px-4 py-2 rounded-lg bg-green-700 text-white text-sm font-semibold disabled:opacity-50">{busy === 'load' ? 'Loading...' : 'Yes, load'}</button>
+                    <button onClick={load} disabled={busy === 'load' || stale} className="px-4 py-2 rounded-lg bg-green-700 text-white text-sm font-semibold disabled:opacity-50">{busy === 'load' ? `Loading ${step.toLocaleString()} / ${(data?.rows.length || 0).toLocaleString()}` : 'Yes, load'}</button>
                     <button onClick={() => setConfirmLoad(false)} disabled={busy === 'load'} className="px-4 py-2 rounded-lg border border-gray-300 text-sm">Not yet</button>
                   </>
                 ) : (
