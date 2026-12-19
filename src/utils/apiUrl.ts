@@ -82,6 +82,25 @@ export const API_URL = {
 
 const FAQ_API_BASE = `${API_BASE}/faqs`;
 
+// Texting lists in the new Lead Fusion database (Tools > Upload CSV and CSV Logs). Admin login; no CSV token.
+const LIST_UPLOAD_BASE = `${API_BASE}/list-upload`;
+export const LIST_UPLOAD_API = {
+  OPTIONS: `${LIST_UPLOAD_BASE}/options`,
+  SUPPLIERS: `${LIST_UPLOAD_BASE}/suppliers`,
+  LISTS: `${LIST_UPLOAD_BASE}/lists`,
+  UPLOADS: `${LIST_UPLOAD_BASE}/uploads`,
+  ROWS: `${LIST_UPLOAD_BASE}/uploads/:id/rows`,
+  PREVIEW: `${LIST_UPLOAD_BASE}/uploads/:id/preview`,
+  COMMIT: `${LIST_UPLOAD_BASE}/uploads/:id/commit`,
+  PREVIEW_BATCH: `${LIST_UPLOAD_BASE}/uploads/:id/preview-batch`,
+  PREVIEW_FINISH: `${LIST_UPLOAD_BASE}/uploads/:id/preview-finish`,
+  COMMIT_BATCH: `${LIST_UPLOAD_BASE}/uploads/:id/commit-batch`,
+  COMMIT_FINISH: `${LIST_UPLOAD_BASE}/uploads/:id/commit-finish`,
+  CANCEL: `${LIST_UPLOAD_BASE}/uploads/:id/cancel`,
+  REJECTS: `${LIST_UPLOAD_BASE}/uploads/:id/rejects`,
+  PULL: `${LIST_UPLOAD_BASE}/uploads/:id/pull`,
+};
+
 export const ARCHIVE_API = {
   PREVIEW: `${API_BASE}/archive/preview`,
   RUN: `${API_BASE}/archive/run`,

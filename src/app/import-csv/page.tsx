@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { RootState } from "@/redux/store";
-import CSVImport from "@/components/import-csv/import-csv";
+import UploadWizard from "@/components/list-upload/UploadWizard";
 import Sidebar from "@/components/Layout/Sidebar/Sidebar";
 import MainPanel from '@/components/Layout/Dashboard/MainPanel/MainPanel';
 import FloatingChatWidget from '@/components/chat/FloatingChatWidget'; 
@@ -35,9 +35,8 @@ export default function CSVImportPage() {
           ${collapsed ? "lg:ml-[6%] lg:w-[94%]" : "lg:ml-[17%] lg:w-[83%]"}`}
       >
         <MainPanel />
-        <main className="bg-gray-100 w-full min-h-[calc(100vh-97px)] flex items-center justify-center px-6 py-6">
-          {/* Centered CSV Import */}
-          <CSVImport />
+        <main className="bg-gray-100 w-full min-h-[calc(100vh-97px)] flex items-start justify-center px-6 py-6">
+          <UploadWizard />
         </main>
         <FloatingChatWidget />
       </div>
