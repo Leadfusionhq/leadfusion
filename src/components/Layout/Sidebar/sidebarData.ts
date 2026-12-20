@@ -13,7 +13,11 @@ import {
   Rocket,
   CreditCard,
   Archive,
-  SlidersHorizontal
+  SlidersHorizontal,
+  BookOpen,
+  Wrench,
+  Contact,
+  ListChecks
 } from 'lucide-react';
 
 export const adminSidebarItems: SidebarItem[] = [
@@ -101,6 +105,34 @@ export const adminSidebarItems: SidebarItem[] = [
     category: 'Tools'
   },
 
+  {
+    id: 'homeowners',
+    name: 'Homeowners',
+    icon: Contact,
+    link: '/admin/homeowners',
+    category: 'Texting'
+  },
+  {
+    id: 'lists',
+    name: 'Lists',
+    icon: ListChecks,
+    link: '/admin/lists',
+    category: 'Texting'
+  },
+  {
+    id: 'knowledge-base',
+    name: 'Knowledge Base',
+    icon: BookOpen,
+    link: '/admin/knowledge-base',
+    category: 'Texting'
+  },
+  {
+    id: 'lf-admin',
+    name: 'Admin',
+    icon: Wrench,
+    link: '/admin/lf-admin',
+    category: 'Texting'
+  },
   {
     id: 'search',
     name: 'Search',
