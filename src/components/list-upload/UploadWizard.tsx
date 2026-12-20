@@ -4,7 +4,6 @@
 // File -> supplier and list -> match columns (saved per supplier) -> optional state/ZIP filter -> preview -> Load.
 // The database cleans, checks duplicates and counts; nothing is saved to homeowners until Load.
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useSelector } from 'react-redux';
 import { FileUp, CheckCircle2, AlertTriangle, RefreshCw, Plus, X } from 'lucide-react';
 import { RootState } from '@/redux/store';
@@ -65,7 +64,7 @@ const input = 'border border-gray-300 rounded-lg px-3 py-2 text-sm w-full focus:
 const card = 'bg-white border border-gray-200 rounded-xl shadow-sm';
 const errText = (e: unknown, fallback: string) => (e as { message?: string })?.message || fallback;
 
-export default function UploadWizard() {
+export default function UploadWizard({ onLoaded }: { onLoaded?: () => void }) {
   const token = useSelector((s: RootState) => s.auth.token) ?? undefined;
 
   const [opts, setOpts] = useState<{ suppliers: Supplier[]; lists: List[]; products: Product[]; formats: Format[] }>({ suppliers: [], lists: [], products: [], formats: [] });
@@ -236,6 +235,7 @@ export default function UploadWizard() {
       }
       const r = await axiosWrapper('post', LIST_UPLOAD_API.COMMIT_FINISH.replace(':id', String(uploadId)), {}, token) as { loaded: number; formatSaved: boolean };
       setDone({ loaded: r.loaded, formatSaved: r.formatSaved, list: list?.name || '' });
+      onLoaded?.();
       setConfirmLoad(false);
       loadOptions();
     } catch (e) {
@@ -256,7 +256,6 @@ export default function UploadWizard() {
         <h1 className="text-xl font-bold text-gray-900">Loaded {done.loaded.toLocaleString()} homeowners into {done.list}</h1>
         <p className="text-sm text-gray-500">{done.formatSaved ? `The column match is saved for ${supplier?.name}, so their next file is matched for you.` : 'The column match could not be saved this time; the load itself went through.'}</p>
         <div className="flex justify-center gap-3">
-          <Link href="/admin/logs/csv" className="px-4 py-2 rounded-lg border border-gray-300 text-sm">Open CSV Logs</Link>
           <button onClick={reset} className="px-4 py-2 rounded-lg bg-black text-white text-sm font-semibold">Upload another file</button>
         </div>
       </div>
@@ -267,7 +266,7 @@ export default function UploadWizard() {
     <div className="w-full max-w-6xl space-y-5 self-start">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Upload CSV</h1>
-        <p className="text-sm text-gray-500 mt-1">Load a homeowner list for texting. Nothing is saved until you press Load, and a loaded file can be pulled later from CSV Logs.</p>
+        <p className="text-sm text-gray-500 mt-1">Load a homeowner list for texting. Nothing is saved until you press Load, and a loaded file can be pulled later from the upload history below.</p>
         {optsError && <p className="mt-2 text-sm text-red-600 inline-flex items-center gap-1"><AlertTriangle size={14} /> {optsError} <button className="underline ml-2" onClick={loadOptions}>Try again</button></p>}
       </div>
 
@@ -430,7 +429,7 @@ export default function UploadWizard() {
               <SampleTable title="Sample rows as they will be saved" rows={result.samples.good.map((r) => ({ row: r.row_number, tag: r.result === 'fixed' ? 'fixed' : '', ...r.cleaned }))} />
               {result.samples.rejected.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-semibold text-red-600 mb-1">Rejected (first {result.samples.rejected.length} of {result.counts.rejected.toLocaleString()}; download all from CSV Logs after loading)</h3>
+                  <h3 className="text-sm font-semibold text-red-600 mb-1">Rejected (first {result.samples.rejected.length} of {result.counts.rejected.toLocaleString()}; download all from the upload history after loading)</h3>
                   <div className="overflow-x-auto border border-gray-200 rounded-lg">
                     <table className="min-w-full text-xs">
                       <thead className="bg-gray-50 text-gray-600"><tr><th className={th}>Row</th><th className={th}>Reason</th><th className={th}>Phone</th><th className={th}>State</th><th className={th}>ZIP</th></tr></thead>
