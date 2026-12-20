@@ -1,11 +1,6 @@
-import { Metadata } from "next";
-import UploadLogs from "@/components/list-upload/UploadLogs";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: 'CSV Logs | Lead Management Platform',
-  description: 'Every homeowner list file loaded for texting, with its counts, rejected rows and Pull.',
-};
-
+// CSV Logs now lives at the bottom of Tools > Upload CSV.
 export default function CsvLogsPage() {
-  return <UploadLogs />;
+  redirect("/import-csv");
 }
