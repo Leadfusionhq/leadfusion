@@ -1,12 +1,11 @@
 'use client';
 
-// Tools > CSV Logs: every list file loaded into the new texting database, with its counts,
+// Upload history (bottom of Tools > Upload CSV): every list file loaded into the new texting database, with its counts,
 // a download of the rejected rows, and Pull (stops anyone from that file who hasn't been texted yet).
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import axios from 'axios';
 import { useSelector } from 'react-redux';
-import { Download, RefreshCw, Undo2, Upload } from 'lucide-react';
+import { Download, RefreshCw, Undo2 } from 'lucide-react';
 import { RootState } from '@/redux/store';
 import axiosWrapper from '@/utils/api';
 import { LIST_UPLOAD_API } from '@/utils/apiUrl';
@@ -31,7 +30,7 @@ const STATUS: Record<string, [string, string]> = {
   cancelled: ['Cancelled', 'bg-gray-100 text-gray-500'],
 };
 
-export default function UploadLogs() {
+export default function UploadLogs({ refreshKey = 0 }: { refreshKey?: number }) {
   const token = useSelector((s: RootState) => s.auth.token) ?? undefined;
   const [rows, setRows] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
@@ -54,7 +53,7 @@ export default function UploadLogs() {
     } finally {
       setLoading(false);
     }
-  }, [page, all, token]);
+  }, [page, all, token, refreshKey]);
   useEffect(() => { load(); }, [load]);
 
   const download = async (r: Row) => {
@@ -90,13 +89,12 @@ export default function UploadLogs() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">CSV Logs</h1>
+          <h2 className="text-xl font-bold text-gray-900">Upload history</h2>
           <p className="text-sm text-gray-500 mt-1">Every list file loaded for texting. Pull stops everyone from that file who hasn&apos;t been texted yet; conversations already going carry on.</p>
         </div>
         <div className="flex items-center gap-3">
           <label className="text-sm text-gray-600 inline-flex items-center gap-1"><input type="checkbox" checked={all} onChange={(e) => { setAll(e.target.checked); setPage(1); }} /> Show files not loaded</label>
           <button onClick={load} className="text-sm text-gray-500 hover:text-gray-800 inline-flex items-center gap-1"><RefreshCw size={14} /> Refresh</button>
-          <Link href="/import-csv" className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-black text-white text-sm font-semibold"><Upload size={15} /> Upload CSV</Link>
         </div>
       </div>
 
