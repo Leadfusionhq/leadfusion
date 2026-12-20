@@ -101,6 +101,17 @@ export const LIST_UPLOAD_API = {
   PULL: `${LIST_UPLOAD_BASE}/uploads/:id/pull`,
 };
 
+// Admin, Knowledge Base, Homeowners and Lists pages (new texting database). Admin login.
+const LF_ADMIN_BASE = `${API_BASE}/lf-admin`;
+export const LF_ADMIN_API = {
+  RESOURCE: `${LF_ADMIN_BASE}/r/:resource`,
+  DELETE: `${LF_ADMIN_BASE}/r/:resource/delete`,
+  ACTION: `${LF_ADMIN_BASE}/actions/:action`,
+  HOMEOWNER_SEARCH: `${LF_ADMIN_BASE}/homeowners/search`,
+  HOMEOWNER_DETAIL: `${LF_ADMIN_BASE}/homeowners/:id/detail`,
+  LIST_TOTALS: `${LF_ADMIN_BASE}/lists/totals`,
+};
+
 export const ARCHIVE_API = {
   PREVIEW: `${API_BASE}/archive/preview`,
   RUN: `${API_BASE}/archive/run`,
