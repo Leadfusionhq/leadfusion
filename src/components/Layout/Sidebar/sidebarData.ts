@@ -9,7 +9,6 @@ import {
   MessageCircleQuestion,
   MessageSquare,
   Upload,
-  FileText,
   Search,
   Rocket,
   CreditCard,
@@ -99,13 +98,6 @@ export const adminSidebarItems: SidebarItem[] = [
     name: 'Upload CSV',
     icon: Upload,
     link: '/import-csv',
-    category: 'Tools'
-  },
-  {
-    id: 'csv-logs',
-    name: 'CSV Logs',
-    icon: FileText,
-    link: '/admin/logs/csv',
     category: 'Tools'
   },
 
