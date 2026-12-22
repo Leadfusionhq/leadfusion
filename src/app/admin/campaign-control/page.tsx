@@ -1,11 +1,11 @@
 import { Metadata } from "next";
-import CampaignControlOverview from "@/components/admin-dashboard/campaign-control/CampaignControlOverview";
+import CCOverview from "@/components/campaign-control/CCOverview";
 
 export const metadata: Metadata = {
   title: 'Campaign Control | Lead Management Platform',
-  description: 'Preview of the campaign control dashboard (not connected).'
+  description: 'Texting campaigns: what is on, what is missing, appointments and costs.'
 };
 
 export default function CampaignControlPage() {
-  return <CampaignControlOverview />;
+  return <CCOverview />;
 }
