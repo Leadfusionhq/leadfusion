@@ -15,6 +15,7 @@ export interface User {
   balance?: null;
   // 👇 Add these fields from backend
   companyName?: string;
+  textingCompanyMode?: 'generic' | 'custom' | null;
   zipCode?: string;
   isActive?: boolean;
   isSuperAdmin?: boolean;

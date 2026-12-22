@@ -18,6 +18,7 @@ interface BasicInfoValues {
   email: string;
   phoneNumber: string;
   companyName: string;
+  textingCompanyMode: '' | 'generic' | 'custom';
 }
 
 const BasicInformationSection = () => {
@@ -54,6 +55,7 @@ const BasicInformationSection = () => {
       email: user?.email || '',
       phoneNumber: user?.phoneNumber || '',
       companyName: user?.companyName || '',
+      textingCompanyMode: (user?.textingCompanyMode as BasicInfoValues['textingCompanyMode']) || '',
     };
   };
   const dispatch = useDispatch();
@@ -71,6 +73,7 @@ const BasicInformationSection = () => {
           email: values.email,
           phoneNumber: values.phoneNumber,
           companyName: values.companyName,
+          ...(values.textingCompanyMode ? { textingCompanyMode: values.textingCompanyMode } : {}),
         },
         token ?? undefined
       ) as { user: any; message: string };
@@ -215,6 +218,31 @@ const BasicInformationSection = () => {
                 />
                 <ErrorMessage name="companyName" component="div" className="text-red-500 text-xs mt-1" />
               </div>
+            </div>
+
+            {/* Company name in texts: Generic or Custom. Custom uses the company name above, nothing else. */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Company name in texts to homeowners
+              </label>
+              <div className="flex flex-col sm:flex-row gap-3">
+                {([
+                  ['generic', 'Generic', 'We use a neutral company name. Your company is not named.'],
+                  ['custom', 'Custom', 'We use your company name above. Nothing else (no website, phone, address or license).'],
+                ] as const).map(([val, title, sub]) => (
+                  <label
+                    key={val}
+                    className={`flex-1 flex items-start gap-2 px-4 py-3 border rounded-lg text-sm ${values.textingCompanyMode === val ? 'border-[#306A64] bg-[#306A64]/5' : 'border-gray-200'} ${isEditing ? 'cursor-pointer' : 'cursor-not-allowed bg-gray-50'}`}
+                  >
+                    <Field type="radio" name="textingCompanyMode" value={val} disabled={!isEditing} className="mt-1" />
+                    <span>
+                      <span className="font-semibold text-gray-900">{title}</span>
+                      <span className="block text-xs text-gray-500">{sub}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {!values.textingCompanyMode && <p className="text-xs text-amber-700 mt-1">Not chosen yet. Texting campaigns need this before they can start.</p>}
             </div>
 
             {/* Submit Button */}

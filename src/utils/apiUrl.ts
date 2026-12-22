@@ -110,6 +110,12 @@ export const LF_ADMIN_API = {
   HOMEOWNER_SEARCH: `${LF_ADMIN_BASE}/homeowners/search`,
   HOMEOWNER_DETAIL: `${LF_ADMIN_BASE}/homeowners/:id/detail`,
   LIST_TOTALS: `${LF_ADMIN_BASE}/lists/totals`,
+  // Campaign Control
+  CC_OVERVIEW: `${LF_ADMIN_BASE}/cc/overview`,
+  CC_APPOINTMENTS: `${LF_ADMIN_BASE}/cc/appointments`,
+  CC_SENDIVO_NUMBERS: `${LF_ADMIN_BASE}/cc/sendivo-numbers`,
+  CC_CAMPAIGN: `${LF_ADMIN_BASE}/cc/campaign/:code`,
+  CC_THREAD: `${LF_ADMIN_BASE}/cc/thread/:id`,
 };
 
 export const ARCHIVE_API = {
