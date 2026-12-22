@@ -1,6 +1,7 @@
-import CampaignRunDetail from "@/components/admin-dashboard/campaign-control/CampaignRunDetail";
+import { redirect } from "next/navigation";
 
+// Old preview link: the run view is now the Activity & costs tab.
 export default async function CampaignRunPage({ params }: { params: Promise<{ campaignKey: string }> }) {
   const { campaignKey } = await params;
-  return <CampaignRunDetail campaignKey={campaignKey} />;
+  redirect(`/admin/campaign-control/${campaignKey}?tab=activity`);
 }
