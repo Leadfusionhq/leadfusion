@@ -1,6 +1,11 @@
-import CampaignSettings from "@/components/admin-dashboard/campaign-control/CampaignSettings";
+import { Suspense } from "react";
+import CCCampaign from "@/components/campaign-control/CCCampaign";
 
-export default async function CampaignSettingsPage({ params }: { params: Promise<{ campaignKey: string }> }) {
+export default async function CampaignPage({ params }: { params: Promise<{ campaignKey: string }> }) {
   const { campaignKey } = await params;
-  return <CampaignSettings campaignKey={campaignKey} />;
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-gray-500">Loading…</div>}>
+      <CCCampaign code={decodeURIComponent(campaignKey)} />
+    </Suspense>
+  );
 }
