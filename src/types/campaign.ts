@@ -72,7 +72,7 @@ export interface CampaignFormValues {
     method: "email" | "phone" | "crm";
     email: { addresses: string; subject: string };
     phone: { numbers: string };
-    crm: { instructions: string };
+    crm: { instructions?: string; webhook_url?: string; status?: 'inactive' | 'active'; auth_header_name?: string; auth_header_value?: string; signing_secret?: string; internal?: boolean };
     other: { homeowner_count: number };
     schedule: { days: DaySchedule[] };
   };
