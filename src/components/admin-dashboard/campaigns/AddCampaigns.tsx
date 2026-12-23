@@ -215,10 +215,10 @@ const AddNewCampaign = () => {
       }
 
       if (values.delivery.method.includes('crm')) {
-        if (!values.delivery.crm.instructions) {
-          setFieldError('delivery.crm.instructions', 'CRM instructions are required');
+        if (!values.delivery.crm.webhook_url) {
+          setFieldError('delivery.crm.webhook_url', 'Webhook URL is required');
           setActiveTab('delivery');
-          toast.error("CRM instructions are required for CRM delivery");
+          toast.error("Webhook URL is required for CRM delivery");
           setSubmitting(false);
           return;
         }

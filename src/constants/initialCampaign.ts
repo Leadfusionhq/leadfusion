@@ -43,6 +43,12 @@ export const initialValues = {
       },
       crm: {
         instructions: "",
+        webhook_url: "",
+        status: "inactive",
+        auth_header_name: "",
+        auth_header_value: "",
+        signing_secret: "",
+        internal: false,
       },
       other: {
         homeowner_count: 0,

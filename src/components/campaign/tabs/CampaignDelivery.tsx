@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { FormikInput, FormikRadio, FormikTextarea, FormikCheckbox, FormikSelect } from '@/components/form';
+import CrmWebhookPanel from './CrmWebhookPanel';
 
 interface DeliveryValues {
   delivery: any;
@@ -47,7 +48,7 @@ const CampaignDelivery: React.FC<CampaignDeliveryProps> = ({
       } else if (method === 'phone') {
         setFieldValue('delivery.phone.numbers', '');
       } else if (method === 'crm') {
-        setFieldValue('delivery.crm.instructions', '');
+        setFieldValue('delivery.crm.status', 'inactive');
       }
     }
   };
@@ -142,16 +143,7 @@ const CampaignDelivery: React.FC<CampaignDeliveryProps> = ({
           )}
 
           {isMethodSelected('crm') && (
-            <div className="border border-[#E0E0E0] rounded-lg p-4 sm:p-6">
-              <h4 className="text-base sm:text-lg font-medium mb-2 sm:mb-4">CRM Configuration</h4>
-              <FormikTextarea
-                name="delivery.crm.instructions"
-                label="CRM Post Instructions *"
-                rows={4}
-                placeholder="Enter CRM instructions..."
-                required
-              />
-            </div>
+            <CrmWebhookPanel crm={values.delivery.crm || {}} setFieldValue={setFieldValue} />
           )}
         </div>
       )}

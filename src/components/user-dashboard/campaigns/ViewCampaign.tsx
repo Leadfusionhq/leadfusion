@@ -70,7 +70,9 @@ type Campaign = {
       numbers: string;
     };
     crm: {
-      instructions: string;
+      instructions?: string;
+      webhook_url?: string;
+      status?: string;
     };
     schedule: {
       days: {
@@ -345,6 +347,14 @@ export default function CampaignDetailPage() {
                 <DetailRow label="Phone Number" value={campaign.delivery.phone.numbers} />
               )}
             </div>
+            {campaign.delivery.crm?.webhook_url && (
+              <div className="mt-4 pt-3 border-t border-gray-100">
+                <p className="text-xs text-gray-500 font-medium mb-2">CRM Webhook ({campaign.delivery.crm.status === 'active' ? 'Active' : 'Inactive'}):</p>
+                <div className="bg-gray-50 p-3 rounded-lg text-sm text-gray-700 font-mono break-words">
+                  {campaign.delivery.crm.webhook_url}
+                </div>
+              </div>
+            )}
             {campaign.delivery.crm?.instructions && (
               <div className="mt-4 pt-3 border-t border-gray-100">
                 <p className="text-xs text-gray-500 font-medium mb-2">CRM Instructions:</p>

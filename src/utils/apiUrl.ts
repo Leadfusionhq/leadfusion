@@ -110,6 +110,8 @@ export const LF_ADMIN_API = {
   HOMEOWNER_SEARCH: `${LF_ADMIN_BASE}/homeowners/search`,
   HOMEOWNER_DETAIL: `${LF_ADMIN_BASE}/homeowners/:id/detail`,
   LIST_TOTALS: `${LF_ADMIN_BASE}/lists/totals`,
+  CRM_DELIVERIES: `${LF_ADMIN_BASE}/crm/deliveries`,
+  CRM_RESEND: `${LF_ADMIN_BASE}/crm/deliveries/:id/resend`,
   // Campaign Control
   CC_OVERVIEW: `${LF_ADMIN_BASE}/cc/overview`,
   CC_APPOINTMENTS: `${LF_ADMIN_BASE}/cc/appointments`,

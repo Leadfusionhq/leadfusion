@@ -107,11 +107,12 @@ export const validationSchema = Yup.object().shape({
       }),
 
       crm: Yup.object().shape({
-        instructions: Yup.string().when("$delivery.method", {
-          is: (method: string[]) => method.includes("crm"),
-          then: (schema) => schema.required("Instructions are required for CRM"),
+        webhook_url: Yup.string().when("$delivery.method", {
+          is: (method: string[]) => (method || []).includes("crm"),
+          then: (schema) => schema.required("Webhook URL is required for CRM delivery").matches(/^https:\/\//i, "Webhook URL must start with https://"),
           otherwise: (schema) => schema.notRequired(),
         }),
+        auth_header_name: Yup.string().matches(/^[A-Za-z0-9-]*$/, "Letters, numbers and dashes only"),
       }),
 
       other: Yup.object().shape({

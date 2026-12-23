@@ -103,7 +103,10 @@ const transformBackendDataToFormData = (backendData: any, statesList: State[]) =
       }
 
       if (backendData.delivery.crm) {
-        formData.delivery.crm.instructions = backendData.delivery.crm.instructions || "";
+        formData.delivery.crm = { ...formData.delivery.crm, ...backendData.delivery.crm,
+          instructions: backendData.delivery.crm.instructions || "", webhook_url: backendData.delivery.crm.webhook_url || "",
+          status: backendData.delivery.crm.status || "inactive", auth_header_name: backendData.delivery.crm.auth_header_name || "",
+          auth_header_value: backendData.delivery.crm.auth_header_value || "", signing_secret: backendData.delivery.crm.signing_secret || "" };
       }
 
       if (backendData.delivery.other) {
@@ -291,10 +294,10 @@ const EditCampaign = () => {
         return;
       }
 
-      if (values.delivery.method.includes('crm') && !values.delivery.crm.instructions) {
-        setFieldError('delivery.crm.instructions', 'CRM instructions are required');
+      if (values.delivery.method.includes('crm') && !values.delivery.crm.webhook_url) {
+        setFieldError('delivery.crm.webhook_url', 'Webhook URL is required');
         setActiveTab('delivery');
-        toast.error("CRM instructions are required for CRM delivery");
+        toast.error("Webhook URL is required for CRM delivery");
         setSubmitting(false);
         return;
       }
