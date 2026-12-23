@@ -77,7 +77,7 @@ export const TabsNavigation = ({
         'delivery.email.addresses',
         'delivery.email.subject',
         'delivery.phone.numbers',
-        'delivery.crm.instructions',
+        'delivery.crm.webhook_url',
         'delivery.schedule.days',
         'delivery.other.homeowner_count'
       ],
@@ -124,8 +124,8 @@ export const TabsNavigation = ({
           setFieldTouched('delivery.phone.numbers', true, true);
         }
 
-        if (method.includes('crm') && !values?.delivery?.crm?.instructions) {
-          setFieldTouched('delivery.crm.instructions', true, true);
+        if (method.includes('crm') && !values?.delivery?.crm?.webhook_url) {
+          setFieldTouched('delivery.crm.webhook_url', true, true);
         }
       }
 

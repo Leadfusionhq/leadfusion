@@ -45,7 +45,7 @@ export const TabsHeader = ({ activeTab, setActiveTab, errors }: TabsHeaderProps)
     ],
     delivery: [
       "delivery.method", "delivery.email.addresses", "delivery.email.subject",
-      "delivery.phone.numbers", "delivery.crm.instructions",
+      "delivery.phone.numbers", "delivery.crm.webhook_url",
       "delivery.schedule.days", "delivery.other.homeowner_count"
     ],
     notes: ["note"],
