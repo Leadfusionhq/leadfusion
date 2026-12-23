@@ -14,6 +14,7 @@ import {
   CreditCard,
   Archive,
   SlidersHorizontal,
+  Send,
   BookOpen,
   Wrench,
   Contact,
@@ -55,6 +56,13 @@ export const adminSidebarItems: SidebarItem[] = [
     name: 'Campaign Control',
     icon: SlidersHorizontal,
     link: '/admin/campaign-control',
+    category: 'Management'
+  },
+  {
+    id: 'crm-deliveries',
+    name: 'CRM Deliveries',
+    icon: Send,
+    link: '/admin/crm-deliveries',
     category: 'Management'
   },
   {
