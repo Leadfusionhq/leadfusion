@@ -25,8 +25,8 @@ export default function CrmDeliveriesPage() {
   const load = useCallback(async () => {
     setRows(null);
     try {
-      const r = (await axiosWrapper('get', LF_ADMIN_API.CRM_DELIVERIES, { status: view }, token)) as { data?: { rows: Row[]; total: number } };
-      setRows(r?.data?.rows || []); setTotal(r?.data?.total || 0);
+      const r = (await axiosWrapper('get', LF_ADMIN_API.CRM_DELIVERIES, { status: view }, token)) as { rows?: Row[]; total?: number; data?: { rows: Row[]; total: number } };
+      setRows(r?.rows || r?.data?.rows || []); setTotal(r?.total || r?.data?.total || 0);
     } catch { setRows([]); }
   }, [view, token]);
   useEffect(() => { load(); }, [load]);
