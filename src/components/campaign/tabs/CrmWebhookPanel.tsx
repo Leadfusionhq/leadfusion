@@ -72,8 +72,8 @@ const CrmWebhookPanel: React.FC<{ crm: Crm; setFieldValue: (f: string, v: unknow
   const loadRows = useCallback(async () => {
     if (!campaignId) return;
     try {
-      const r = (await axiosWrapper('get', `${CAMPAIGNS_API.GET_CAMPAIGN.replace(':campaignId', campaignId)}/crm-webhook/deliveries`, undefined, token)) as { data?: { rows?: DeliveryRow[] } };
-      setRows(r?.data?.rows || []);
+      const r = (await axiosWrapper('get', `${CAMPAIGNS_API.GET_CAMPAIGN.replace(':campaignId', campaignId)}/crm-webhook/deliveries`, undefined, token)) as { rows?: DeliveryRow[]; data?: { rows?: DeliveryRow[] } };
+      setRows(r?.rows || r?.data?.rows || []);
     } catch { setRows([]); }
   }, [campaignId, token]);
   useEffect(() => { loadRows(); }, [loadRows]);
@@ -81,8 +81,8 @@ const CrmWebhookPanel: React.FC<{ crm: Crm; setFieldValue: (f: string, v: unknow
   const runTest = async () => {
     setTesting(true); setResult(null); setTestErr('');
     try {
-      const r = (await axiosWrapper('post', `${CAMPAIGNS_API.CREATE_CAMPAIGN}crm-webhook/test`, { campaignId: campaignId || null, crm }, token)) as { data?: { result?: TestResult } };
-      setResult(r?.data?.result || null);
+      const r = (await axiosWrapper('post', `${CAMPAIGNS_API.CREATE_CAMPAIGN}crm-webhook/test`, { campaignId: campaignId || null, crm }, token)) as { result?: TestResult; data?: { result?: TestResult } };
+      setResult(r?.result || r?.data?.result || null);
       loadRows();
     } catch (e) {
       setTestErr((e as { message?: string })?.message || 'Test failed');
