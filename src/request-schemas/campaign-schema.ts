@@ -33,6 +33,14 @@ export const validationSchema = Yup.object().shape({
           .required("Company Contact Email is required for Appointment"),
       otherwise: (schema) => schema.notRequired(),
     }),
+    texting_company_mode: Yup.string()
+      .oneOf(["generic", "custom"], "Choose Generic or Custom")
+      .required("Choose Generic or Custom for the company name in texts"),
+    texting_company_name: Yup.string().when("texting_company_mode", {
+      is: "custom",
+      then: (schema) => schema.trim().max(120, "Keep it to 120 characters").required("Enter the company name to use in texts"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
     geography: Yup.object().shape({
       // ✅ State is required only for FULL_STATE
       state: Yup.mixed().when('coverage.type', {
