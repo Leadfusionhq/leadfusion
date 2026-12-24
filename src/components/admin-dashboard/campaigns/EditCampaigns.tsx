@@ -41,26 +41,26 @@ const transformBackendDataToFormData = (backendData: any, statesList: State[]) =
     if (backendData.poc_phone) formData.poc_phone = backendData.poc_phone;
     if (backendData.company_contact_phone) formData.company_contact_phone = backendData.company_contact_phone;
     if (backendData.company_contact_email) formData.company_contact_email = backendData.company_contact_email;
+    if (backendData.texting_company_mode) formData.texting_company_mode = backendData.texting_company_mode;
+    if (backendData.texting_company_name) formData.texting_company_name = backendData.texting_company_name;
 
     // Geography
     if (backendData.geography) {
-    if (backendData.geography.state && Array.isArray(backendData.geography.state) && statesList.length > 0) {
-      formData.geography.state = backendData.geography.state
-        .map((stateId: string) => {
-          const stateData = statesList.find((s) => s._id === stateId);
-          return stateData
-            ? {
-                label: `${stateData.name} (${stateData.abbreviation})`,
-                value: stateData._id,
-                name: stateData.name,
-                abbreviation: stateData.abbreviation,
-              }
-            : null;
-        })
-        .filter(Boolean);
-    }
-
-      
+      if (backendData.geography.state && Array.isArray(backendData.geography.state) && statesList.length > 0) {
+        formData.geography.state = backendData.geography.state
+          .map((stateId: string) => {
+            const stateData = statesList.find((s) => s._id === stateId);
+            return stateData
+              ? {
+                  label: `${stateData.name} (${stateData.abbreviation})`,
+                  value: stateData._id,
+                  name: stateData.name,
+                  abbreviation: stateData.abbreviation,
+                }
+              : null;
+          })
+          .filter(Boolean);
+      }
 
       if (backendData.geography.coverage) {
         formData.geography.coverage.type = backendData.geography.coverage.type || "FULL_STATE";
@@ -149,8 +149,8 @@ const EditCampaign = () => {
   const [statesList, setStatesList] = useState<State[]>([]);
   const [countiesList, setCountiesList] = useState<County[]>([]);
   const [isLoadingCounties, setIsLoadingCounties] = useState(false);
-  // const [utilitiesList, setUtilitiesList] = useState<Utility[]>([]);
-  // const [isLoadingUtilities, setIsLoadingUtilities] = useState(false);
+  const [utilitiesList, setUtilitiesList] = useState<Utility[]>([]);
+  const [isLoadingUtilities, setIsLoadingUtilities] = useState(false);
 
   const [formInitialValues, setFormInitialValues] = useState(defaultValues);
   const [loading, setLoading] = useState(true);
