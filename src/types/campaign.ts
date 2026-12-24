@@ -50,6 +50,8 @@ export interface CampaignFormValues {
   poc_phone: string;
   company_contact_phone: string;
   company_contact_email: string;
+  texting_company_mode: "" | "generic" | "custom";
+  texting_company_name: string;
   geography: {
     state: StateOption[] | null;
     coverage: {

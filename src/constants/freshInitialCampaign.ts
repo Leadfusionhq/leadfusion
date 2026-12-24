@@ -13,6 +13,8 @@ export const initialValues = {
     poc_phone: "", // Added for WARM_TRANSFER
     company_contact_phone: "", // Added for APPOINTMENT
     company_contact_email: "", // Added for APPOINTMENT
+    texting_company_mode: "" as "" | "generic" | "custom", // Company name in texts (per campaign)
+    texting_company_name: "",
     payment_type: PAYMENT_TYPE.PREPAID,
     geography: {
       state: null as StateOption | null,

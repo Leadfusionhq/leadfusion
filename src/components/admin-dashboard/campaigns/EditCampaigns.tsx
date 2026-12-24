@@ -41,6 +41,8 @@ const transformBackendDataToFormData = (backendData: any, statesList: State[]) =
     if (backendData.poc_phone) formData.poc_phone = backendData.poc_phone;
     if (backendData.company_contact_phone) formData.company_contact_phone = backendData.company_contact_phone;
     if (backendData.company_contact_email) formData.company_contact_email = backendData.company_contact_email;
+    if (backendData.texting_company_mode) formData.texting_company_mode = backendData.texting_company_mode;
+    if (backendData.texting_company_name) formData.texting_company_name = backendData.texting_company_name;
 
     // Geography
     if (backendData.geography) {

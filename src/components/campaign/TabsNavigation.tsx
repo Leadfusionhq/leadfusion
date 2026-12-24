@@ -70,7 +70,7 @@ export const TabsNavigation = ({
 
   const getCurrentTabFields = (tabId: string): string[] => {
     const map: Record<string, string[]> = {
-      basic: ['name', 'status', 'lead_type', 'exclusivity', 'language', 'poc_phone', 'company_contact_phone', 'company_contact_email', 'bid_price'],
+      basic: ['name', 'status', 'lead_type', 'exclusivity', 'language', 'poc_phone', 'company_contact_phone', 'company_contact_email', 'bid_price', 'texting_company_mode', 'texting_company_name'],
       geography: ['geography.state', 'geography.coverage.type', 'geography.coverage.partial.counties', 'geography.coverage.partial.zipcode', 'geography.coverage.partial.zip_codes'],
       delivery: [
         'delivery.method',

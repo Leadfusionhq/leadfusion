@@ -37,7 +37,7 @@ export const TabsHeader = ({ activeTab, setActiveTab, errors }: TabsHeaderProps)
   const tabFields: Record<string, string[]> = {
     basic: [
       "name", "status", "lead_type", "exclusivity", "language",
-      "poc_phone", "company_contact_phone", "company_contact_email", "bid_price"
+      "poc_phone", "company_contact_phone", "company_contact_email", "bid_price", "texting_company_mode", "texting_company_name"
     ],
     geography: [
       "geography.state", "geography.coverage.type",
