@@ -2,6 +2,8 @@ import React from "react";
 import { FormikInput, FormikSelect, FormikRadio } from "@/components/form";
 import { STATUS, LEAD_TYPE, EXCLUSIVITY, LANGUAGE, PAYMENT_TYPE } from "@/constants/enums";
 import { Field, ErrorMessage } from "formik";
+import { useSelector } from "react-redux";
+import { RootState } from "@/redux/store";
 
 interface Props {
   values: any;
@@ -11,6 +13,12 @@ interface Props {
 }
 
 const CampaignBasicInfo: React.FC<Props> = ({ values, setFieldValue, isEditMode = false, isAdmin = false }) => {
+  const accountCompany = useSelector((s: RootState) => (s.auth.user as { companyName?: string } | null)?.companyName) || "";
+  const pickMode = (mode: "generic" | "custom") => {
+    setFieldValue("texting_company_mode", mode);
+    // Custom starts from the account's company name when the admin isn't filling it in for someone else
+    if (mode === "custom" && !values.texting_company_name && !isAdmin && accountCompany) setFieldValue("texting_company_name", accountCompany);
+  };
   return (
     <div className="space-y-5 sm:space-y-6">
       <h3 className="text-lg sm:text-xl font-semibold text-gray-900">Basic Information</h3>
@@ -83,6 +91,35 @@ const CampaignBasicInfo: React.FC<Props> = ({ values, setFieldValue, isEditMode 
           <ErrorMessage name="payment_type" component="div" className="text-red-500 text-xs mt-1" />
         </div>
 
+
+        {/* Company name in texts to homeowners - per campaign, so one account can text for different companies by region (Dec 24 2026) */}
+        <div className="col-span-1 sm:col-span-2">
+          <label className="block text-sm font-medium text-gray-700 mb-2">Company name in texts to homeowners *</label>
+          <div className="flex flex-col sm:flex-row gap-3">
+            {([
+              ["generic", "Generic", "We use a neutral company name. Your company is not named."],
+              ["custom", "Custom", "We use the company name you enter below. Nothing else (no website, phone, address or license)."],
+            ] as const).map(([val, title, sub]) => (
+              <label
+                key={val}
+                className={`flex-1 flex items-start gap-2 px-4 py-3 border rounded-lg text-sm cursor-pointer ${values.texting_company_mode === val ? "border-[#306A64] bg-[#306A64]/5" : "border-gray-200"}`}
+              >
+                <input type="radio" name="texting_company_mode" value={val} checked={values.texting_company_mode === val} onChange={() => pickMode(val)} className="mt-1" />
+                <span>
+                  <span className="font-semibold text-gray-900">{title}</span>
+                  <span className="block text-xs text-gray-500">{sub}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <ErrorMessage name="texting_company_mode" component="div" className="text-red-500 text-xs mt-1" />
+          {values.texting_company_mode === "custom" && (
+            <div className="mt-3 sm:max-w-md">
+              <FormikInput name="texting_company_name" label="Company name for this campaign *" placeholder="e.g. ABC Solar" />
+              <p className="text-xs text-gray-500 mt-1">Can be different on each campaign, for example a different company in each region.</p>
+            </div>
+          )}
+        </div>
 
         {values.exclusivity === "WARM_TRANSFER" && (
           <FormikInput name="poc_phone" label="POC Phone *" placeholder="123-456-7890" />
