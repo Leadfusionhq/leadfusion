@@ -66,6 +66,8 @@ export const cleanCampaignValues = (values: typeof initialValues) => {
     poc_phone: values.poc_phone || '',
     company_contact_phone: values.company_contact_phone || '',
     company_contact_email: values.company_contact_email || '',
+    texting_company_mode: values.texting_company_mode || null,
+    texting_company_name: values.texting_company_mode === 'custom' ? (values.texting_company_name || '').trim() : '',
     geography: {
       ...values.geography,
       // state: values.geography.state ? values.geography.state.value : "",
