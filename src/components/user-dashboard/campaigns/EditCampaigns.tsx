@@ -171,7 +171,7 @@ const EditCampaign = () => {
 
   useEffect(() => {
     if (dataReady) {
-      setActiveTab("basic"); // or you can set based on first error if editing
+      setActiveTab(typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tab") === "delivery" ? "delivery" : "basic"); // ?tab=delivery after a calendar connect
       setActiveDeliveryTab("method");
     }
   }, [dataReady]);
