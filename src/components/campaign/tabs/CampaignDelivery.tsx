@@ -3,6 +3,7 @@
 import React from 'react';
 import { FormikInput, FormikRadio, FormikTextarea, FormikCheckbox, FormikSelect } from '@/components/form';
 import CrmWebhookPanel from './CrmWebhookPanel';
+import CalendarConnectPanel from './CalendarConnectPanel';
 
 interface DeliveryValues {
   delivery: any;
@@ -145,6 +146,9 @@ const CampaignDelivery: React.FC<CampaignDeliveryProps> = ({
           {isMethodSelected('crm') && (
             <CrmWebhookPanel crm={values.delivery.crm || {}} setFieldValue={setFieldValue} />
           )}
+
+          {/* Booking calendar for this campaign (Google / Calendly), Dec 25 2026 */}
+          <CalendarConnectPanel />
         </div>
       )}
 
