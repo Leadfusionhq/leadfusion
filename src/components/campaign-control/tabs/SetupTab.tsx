@@ -1,6 +1,6 @@
 'use client';
 
-// Setup: 1 Texting · 2 Schedule · 3 Who it's for (website, read only) · 4 Data to use · 5 Conversation · 6 Booking (summary)
+// Setup: 1 Texting · 2 Schedule · 3 Who it's for (website, read only) · 4 Data to use · 5 Campaign (script, facts, appointments, AI books, in home / virtual) · 6 Booking (summary)
 // with the "Ready to go live" card from campaign_checklist on the right.
 import { useEffect, useMemo, useState } from 'react';
 import { LF_ADMIN_API } from '@/utils/apiUrl';
@@ -44,6 +44,7 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
       send_days: c.send_windows?.[0]?.days || 'Mon-Sun', sunday_refresh: !!c.sunday_refresh, refresh_time: (c.refresh_time || '').slice(0, 5),
       script_id: c.script_id ?? '', knowledge_sheet_id: c.knowledge_sheet_id ?? '', is_appointments: !!c.is_appointments, ai_appointments_on: !!c.ai_appointments_on,
       close_lead_source: c.close_lead_source || '', test_mode: !!c.test_mode,
+      meeting_mode: (d.booking as Row | null)?.meeting_mode || 'either',
     };
     setBase(fresh);
     setF((prev) => { const next = { ...fresh }; dirty.forEach((k) => { if (k in prev) next[k] = prev[k]; }); return next; });
@@ -74,10 +75,19 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
     const keys = new Set(changed);
     if (changed.some((k) => SCHEDULE.includes(k))) SCHEDULE.forEach((k) => keys.add(k)); // the schedule is checked as a set
     if (keys.has('from_number')) keys.add('provider_number_id');
+    // In home / virtual lives on this campaign's booking; the booking type follows from it and the AI switch:
+    // AI off = George first (handoff); AI on = virtual-only buyer gets a call on their calendar, otherwise an in-home visit.
+    const bookingChange = keys.has('meeting_mode') || keys.has('ai_appointments_on');
+    keys.delete('meeting_mode');
     const body: Row = {}; keys.forEach((k) => { body[k] = f[k]; });
     setBusy(true); setMsg(null);
     try {
-      await ccSend('patch', campaignUrl(c.campaign_code), body, token);
+      if (Object.keys(body).length) await ccSend('patch', campaignUrl(c.campaign_code), body, token);
+      if (bookingChange) {
+        const booking_type = !f.ai_appointments_on ? 'handoff' : f.meeting_mode === 'phone' ? 'buyer_direct' : 'tech_visit';
+        await ccSend('put', campaignUrl(c.campaign_code, '/booking'), { meeting_mode: f.meeting_mode, booking_type }, token);
+        keys.add('meeting_mode');
+      }
       setDirty((x) => { const n = new Set<string>(); if (x.has('generic')) n.add('generic'); return n; });
       setMsg({ ok: true, text: `Saved (${keys.size} field${keys.size === 1 ? '' : 's'}).` });
       reload();
@@ -220,9 +230,9 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
           <div className="text-xs text-gray-500">Never texted, in the area: {d.inventory ? `${Number(d.inventory.unused_available).toLocaleString()} (counted ${d.inventory.snapshot_date})` : 'not counted yet'}. Opted-out people are skipped everywhere. DNC is a flag only and never blocks a first text.</div>
         </section>
 
-        {/* 5 Conversation */}
+        {/* 5 Campaign */}
         <section id="conversation" className={card + ' space-y-3'}>
-          <h2 className={h2}>5 · Conversation <span className="text-sm font-normal text-gray-500">what the AI says and who it says it for</span></h2>
+          <h2 className={h2}>5 · Campaign <span className="text-sm font-normal text-gray-500">script, facts, appointments and how the buyer meets</span></h2>
           <div className="text-sm">
             <span className={label}>Company the texts use (buyer picks on the website under Basic Information · read only here)</span>
             {!co.website_mode && !co.mode && <div className="text-red-700">Not chosen yet by the buyer.</div>}
@@ -251,6 +261,44 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
             <label className="flex items-center gap-2"><input type="checkbox" checked={!!f.is_appointments} onChange={(e) => set('is_appointments', e.target.checked)} /> Appointment campaign</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={!!f.ai_appointments_on} onChange={(e) => set('ai_appointments_on', e.target.checked)} /> AI books appointments (off = hand to Close)</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={!!f.test_mode} onChange={(e) => set('test_mode', e.target.checked)} /> Test mode (texts only test phones)</label>
+          </div>
+          <div className="grid md:grid-cols-[minmax(0,22rem)_1fr] gap-4 items-start">
+          <label className="text-sm block "><span className={label}>Buyer meets homeowners</span>
+            <select className={input} value={f.meeting_mode || 'either'} onChange={(e) => set('meeting_mode', e.target.value)}>
+              <option value="in_person">In home only (e.g. Scott)</option>
+              <option value="phone">Virtual only (e.g. REA)</option>
+              <option value="either">Both</option>
+            </select>
+            <span className="block text-xs text-gray-500 mt-1">{!f.ai_appointments_on ? 'AI books is off: anyone who picks a time goes to George; no set time goes to the callers in Close.' : f.meeting_mode === 'phone' ? 'The AI books a call on the buyer\'s calendar and never offers a home visit.' : f.meeting_mode === 'in_person' ? 'The AI books a home visit on the buyer\'s calendar; a homeowner who will only do a call goes to George.' : 'The AI books on the buyer\'s calendar, home visit or call, whichever the homeowner wants.'}</span>
+          </label>
+            {(() => {
+              const on = !!f.ai_appointments_on; const m = String(f.meeting_mode || 'either');
+              const row = (active: boolean, when: string, then: string) => (
+                <li className={`flex gap-2 ${active ? 'text-gray-900 font-medium' : 'text-gray-500'}`}><span>{active ? '▶' : '·'}</span><span>{when} <span className="text-gray-400">→</span> {then}</span></li>
+              );
+              return (
+                <div className="text-xs bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2">
+                  <div className="font-semibold text-gray-700">Where a qualified homeowner goes (this campaign&apos;s path is marked ▶)</div>
+                  <div>
+                    <div className="font-medium text-gray-700">AI books OFF</div>
+                    <ul className="ml-1 space-y-0.5">
+                      {row(!on, 'Picks a time', "George's calendar (setter), then the buyer")}
+                      {row(!on, 'No set time', 'Callers in Close')}
+                    </ul>
+                  </div>
+                  <div>
+                    <div className="font-medium text-gray-700">AI books ON</div>
+                    <ul className="ml-1 space-y-0.5">
+                      {row(on && m === 'in_person', 'In home only · wants a visit', "In-home visit on the buyer's calendar")}
+                      {row(on && m === 'in_person', 'In home only · will only do a call', "George's calendar")}
+                      {row(on && m === 'phone', 'Virtual only', "Call on the buyer's calendar (never offers a home visit)")}
+                      {row(on && m === 'either', 'Both', "Buyer's calendar, visit or call, whichever the homeowner wants")}
+                    </ul>
+                  </div>
+                  <div className="text-gray-500 border-t border-gray-200 pt-2">Goes quiet before booking → callers in Close. The buyer is charged only when an appointment is posted to their campaign (by the AI, or after George or a caller books it). Sitting in Close or with George charges nothing.</div>
+                </div>
+              );
+            })()}
           </div>
           <label className="text-sm block max-w-sm"><span className={label}>Close lead source</span><input className={input} value={f.close_lead_source} onChange={(e) => set('close_lead_source', e.target.value)} /></label>
         </section>
@@ -282,7 +330,7 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
             return (
               <button key={s.section} className="w-full text-left text-sm flex gap-2" onClick={() => (s.section === 'Test' ? goTab('test') : document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth' }))}>
                 <span className={ok ? 'text-green-600' : 'text-red-600'}>{ok ? '✓' : '✗'}</span>
-                <span><b>{s.section === 'Test' ? 'Test' : `${i + 1} · ${s.section}`}</b>{!ok && <span className="block text-xs text-red-700">{(s.missing || []).join(', ')}</span>}</span>
+                <span><b>{s.section === 'Test' ? 'Test' : `${i + 1} · ${s.section === 'Conversation' ? 'Campaign' : s.section}`}</b>{!ok && <span className="block text-xs text-red-700">{(s.missing || []).join(', ')}</span>}</span>
               </button>
             );
           })}
