@@ -5,6 +5,7 @@ export const USER_ROLE = {
 } as const;
 export const LEAD_TYPE = {
   SOLAR_RESIDENTIAL: 'SOLAR_RESIDENTIAL',
+  BATTERY: 'BATTERY', // battery storage, separate from solar (Dec 26 2026)
   ROOFING: 'ROOFING',
   GUTTERS: 'GUTTERS',
   HVAC: 'HVAC',
