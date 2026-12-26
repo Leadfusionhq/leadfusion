@@ -5,11 +5,10 @@ import { useEffect, useState } from 'react';
 import { useToken, btn, btnMain, input } from '@/components/lf-admin/LfTable';
 import { ccSend, campaignUrl, Row, card, h2, label } from '../cc';
 
-const TYPES: [string, string][] = [
-  ['tech_visit', 'In-home visit · "free 10-minute consultation at your home"'],
-  ['handoff', 'Handoff · "free call with one of our advisors" (setter)'],
-  ['buyer_direct', "Buyer direct · booked on the buyer's calendar"],
-];
+// Who meets and how (in home / virtual / both) and whether the AI books live on Setup > 5 Campaign (Dec 26 2026);
+// the booking type is worked out from those two there, so it is not picked here.
+const MODE_LABEL: Record<string, string> = { in_person: 'In home only', phone: 'Virtual only', either: 'In home or virtual' };
+const TYPE_LABEL: Record<string, string> = { tech_visit: 'in-home visit on the buyer\'s calendar', buyer_direct: 'call on the buyer\'s calendar', handoff: 'George first (setter), then the buyer' };
 const DAYS: [number, string][] = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [7, 'Sun']];
 const ZONES = ['America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles'];
 
@@ -23,7 +22,7 @@ export default function BookingTab({ d, reload }: { d: Row; reload: () => void }
   useEffect(() => {
     const h = (b.booking_hours || {}) as Row;
     setF({
-      booking_type: b.booking_type || 'tech_visit', google_calendar: b.google_calendar || '', calendly_url: b.calendly_url || '',
+      google_calendar: b.google_calendar || '', calendly_url: b.calendly_url || '',
       slot_minutes: b.slot_minutes ?? 30, timezone: b.timezone || c.timezone || 'America/New_York',
       start: h.start || '09:00', end: h.end || '18:00', iso_days: Array.isArray(h.iso_days) ? h.iso_days : [1, 2, 3, 4, 5, 6], window_days: h.window_days ?? 4,
       close_first: b.close_first ?? true, post_to_buyer: b.post_to_buyer ?? true, post_to_pe_crm: b.post_to_pe_crm ?? false,
@@ -37,7 +36,7 @@ export default function BookingTab({ d, reload }: { d: Row; reload: () => void }
     setBusy(true);
     try {
       await ccSend('put', campaignUrl(c.campaign_code, '/booking'), {
-        booking_type: f.booking_type, google_calendar: f.google_calendar, calendly_url: f.calendly_url, slot_minutes: Number(f.slot_minutes), timezone: f.timezone,
+        google_calendar: f.google_calendar, calendly_url: f.calendly_url, slot_minutes: Number(f.slot_minutes), timezone: f.timezone,
         booking_hours: { start: f.start, end: f.end, iso_days: f.iso_days, window_days: Number(f.window_days) },
         close_first: f.close_first, post_to_buyer: f.post_to_buyer, post_to_pe_crm: f.post_to_pe_crm, no_answer_to: f.no_answer_to, notes: f.notes,
       }, token);
@@ -57,10 +56,9 @@ export default function BookingTab({ d, reload }: { d: Row; reload: () => void }
         <h2 className={h2}>Booking for {d.website?.name || c.name}</h2>
         <p className="text-sm text-gray-600">Belongs to this campaign only. Changes here never affect another campaign.{b.id ? ` (booking #${b.id})` : ' Saving creates this campaign\'s booking.'}</p>
       </div>
-      <div className="space-y-1">
-        <span className={label}>Booking type</span>
-        {TYPES.map(([k, l]) => <label key={k} className="flex items-center gap-2 text-sm"><input type="radio" checked={f.booking_type === k} onChange={() => set('booking_type', k)} /> {l}</label>)}
-      </div>
+      <p className="text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+        Buyer meets: <b>{MODE_LABEL[String(b.meeting_mode || 'either')]}</b> · AI books: <b>{c.ai_appointments_on ? 'on' : 'off'}</b> · Booked as: <b>{b.booking_type ? TYPE_LABEL[String(b.booking_type)] || String(b.booking_type) : 'set on Setup'}</b>. Change these on Setup &gt; 5 Campaign.
+      </p>
       {(() => {
         const k = (d.calendar || {}) as Row;
         if (!k.status) return <p className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">No calendar connected on the website for this campaign. The buyer (or an admin) connects one on the campaign&apos;s Delivery tab, under Booking Calendar; it then fills the calendar here by itself.</p>;
