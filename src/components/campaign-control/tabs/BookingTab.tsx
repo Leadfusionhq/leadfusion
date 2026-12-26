@@ -61,6 +61,14 @@ export default function BookingTab({ d, reload }: { d: Row; reload: () => void }
         <span className={label}>Booking type</span>
         {TYPES.map(([k, l]) => <label key={k} className="flex items-center gap-2 text-sm"><input type="radio" checked={f.booking_type === k} onChange={() => set('booking_type', k)} /> {l}</label>)}
       </div>
+      {(() => {
+        const k = (d.calendar || {}) as Row;
+        if (!k.status) return <p className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">No calendar connected on the website for this campaign. The buyer (or an admin) connects one on the campaign&apos;s Delivery tab, under Booking Calendar; it then fills the calendar here by itself.</p>;
+        const what = k.provider === 'google' ? (k.calendar_name || k.calendar_id || 'no calendar picked yet') : (k.event_type_name || k.scheduling_url || 'no event type picked yet');
+        return k.connected
+          ? <p className="text-sm text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-2">Connected on the website: {String(k.provider_label || k.provider)} · {String(k.account_email || '')} · {String(what)}. It fills the calendar below; to change it, reconnect on the campaign&apos;s Delivery tab.</p>
+          : <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Calendar on the website: {String(k.provider_label || k.provider)} · {String(k.account_email || '')} · {k.status === 'needs_choice' ? 'signed in, but no calendar picked yet' : String(k.last_error || k.status)}. Finish it on the campaign&apos;s Delivery tab.</p>;
+      })()}
       <div className="grid md:grid-cols-2 gap-3">
         <label className="text-sm"><span className={label}>Calendar (Google calendar ID or link)</span><input className={input} value={f.google_calendar || ''} onChange={(e) => set('google_calendar', e.target.value)} /></label>
         <label className="text-sm"><span className={label}>Calendly link · optional</span><input className={input} value={f.calendly_url || ''} onChange={(e) => set('calendly_url', e.target.value)} /></label>
