@@ -10,6 +10,7 @@ import { RootState } from '@/redux/store';
 import axiosWrapper from '@/utils/api';
 import { LIST_UPLOAD_API } from '@/utils/apiUrl';
 import { readListFile, FileData } from './readFile';
+import { isOwnerFile, expandOwnerFile, OwnerFileInfo } from './ownerFile';
 
 type Supplier = { id: number; name: string; billing_type: string | null; is_active: boolean };
 type List = { id: number; name: string; supplier_id: number; product_key: string | null; data_type: 'raw' | 'aged'; status: string };
@@ -73,6 +74,7 @@ export default function UploadWizard({ onLoaded }: { onLoaded?: () => void }) {
   const [data, setData] = useState<FileData | null>(null);
   const [reading, setReading] = useState(false);
   const [fileError, setFileError] = useState('');
+  const [ownerInfo, setOwnerInfo] = useState<OwnerFileInfo | null>(null);
 
   const [supplierId, setSupplierId] = useState<number | ''>('');
   const [listId, setListId] = useState<number | ''>('');
@@ -140,19 +142,25 @@ export default function UploadWizard({ onLoaded }: { onLoaded?: () => void }) {
   const stale = !!result && result.key !== previewKey;
 
   const reset = () => {
-    setFile(null); setData(null); setFileError(''); setUploadId(null); setSent(0); setResult(null); setError(''); setConfirmLoad(false); setDone(null);
+    setFile(null); setData(null); setFileError(''); setOwnerInfo(null); setUploadId(null); setSent(0); setResult(null); setError(''); setConfirmLoad(false); setDone(null);
     setStatesText(''); setZipsText('');
   };
 
   const pickFile = async (f: File | null) => {
     if (uploadId && !done) cancelUpload(uploadId, true);
     setUploadId(null); setSent(0); setResult(null); setError(''); setDone(null); setConfirmLoad(false);
-    setFile(f); setData(null); setFileError('');
+    setFile(f); setData(null); setFileError(''); setOwnerInfo(null);
     if (!f) return;
     try {
       setReading(true);
-      const d = await readListFile(f);
+      let d = await readListFile(f);
       if (!d.columns.length || !d.rows.length) throw new Error('No rows found in this file.');
+      // Property file (one home per row, several owners and phones): one row per phone from here on
+      if (isOwnerFile(d)) {
+        const x = expandOwnerFile(d);
+        if (!x.data.rows.length) throw new Error('This property file has no phone numbers.');
+        d = x.data; setOwnerInfo(x.info);
+      }
       setData(d);
     } catch (e) {
       setFileError(errText(e, 'Could not read this file'));
@@ -280,6 +288,7 @@ export default function UploadWizard({ onLoaded }: { onLoaded?: () => void }) {
         </label>
         {reading && <p className="text-sm text-gray-500 mt-2">Reading the file...</p>}
         {fileError && <p className="text-sm text-red-600 mt-2">{fileError}</p>}
+        {data && ownerInfo && <p className="text-sm text-blue-800 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 mt-2">Property file (several owners per home): {ownerInfo.homes.toLocaleString()} homes, {ownerInfo.owners.toLocaleString()} owners, turned into one row per phone. Every phone is loaded; the address is split into street, city, state and ZIP, and each row keeps the Property ID so owners of the same home stay linked. A number listed twice is counted once (shown as a duplicate).</p>}
         {data && <p className="text-sm text-gray-600 mt-2">{data.rows.length.toLocaleString()} rows, {data.columns.length} columns.{data.rows.length > 100000 ? ` Big file: preview and load each take about ${Math.max(1, Math.round(data.rows.length / 20000 * 18 / 60))} minutes. Keep this page open.` : ''}</p>}
       </section>
 
