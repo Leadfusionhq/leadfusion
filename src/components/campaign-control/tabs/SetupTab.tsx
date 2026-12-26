@@ -29,25 +29,34 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
   const [busy, setBusy] = useState(false);
   const [newList, setNewList] = useState('');
   const [generic, setGeneric] = useState('');
+  // Fields the user changed since the last save. A reload (after adding a list, approving a name…) refills only the others,
+  // so nothing typed but not yet saved is lost, and Save sends only these.
+  const [dirty, setDirty] = useState<Set<string>>(new Set());
+  const [base, setBase] = useState<Row>({});
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const errMsg = (e: unknown, fallback: string) => String((e as Row)?.message || (e as Row)?.response?.data?.message || fallback);
 
   useEffect(() => {
-    setF({
+    const fresh: Row = {
       provider: c.provider || '', from_number: c.from_number || '', provider_number_id: c.provider_number_id || '',
       first_text: c.first_text || '', followup_text: c.followup_text || '', timezone: c.timezone || '', daily_cap: c.daily_cap ?? '',
       send_start: (c.send_start || '').slice(0, 5), send_end: (c.send_end || '').slice(0, 5), batch_gap_minutes: c.batch_gap_minutes ?? '',
       send_days: c.send_windows?.[0]?.days || 'Mon-Sun', sunday_refresh: !!c.sunday_refresh, refresh_time: (c.refresh_time || '').slice(0, 5),
       script_id: c.script_id ?? '', knowledge_sheet_id: c.knowledge_sheet_id ?? '', is_appointments: !!c.is_appointments, ai_appointments_on: !!c.ai_appointments_on,
       close_lead_source: c.close_lead_source || '', test_mode: !!c.test_mode,
-    });
-    setGeneric(c.generic_company_name || '');
-  }, [c]);
+    };
+    setBase(fresh);
+    setF((prev) => { const next = { ...fresh }; dirty.forEach((k) => { if (k in prev) next[k] = prev[k]; }); return next; });
+    if (!dirty.has('generic')) setGeneric(c.generic_company_name || '');
+  }, [c]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     ccGet<{ numbers: Row[] }>(LF_ADMIN_API.CC_SENDIVO_NUMBERS, undefined, token)
       .then((r) => setNumbers(r.numbers || [])).catch((e) => { setNumbers([]); setNumErr((e as Row)?.message || 'Could not read Sendivo numbers'); });
   }, [token]);
 
-  const set = (k: string, v: unknown) => setF((x) => ({ ...x, [k]: v }));
+  const mark = (...ks: string[]) => setDirty((x) => { const n = new Set(x); ks.forEach((k) => n.add(k)); return n; });
+  const set = (k: string, v: unknown) => { setF((x) => ({ ...x, [k]: v })); mark(k); setMsg(null); };
   const plan = useMemo(() => batches(f.send_start, f.send_end, Number(f.batch_gap_minutes)), [f.send_start, f.send_end, f.batch_gap_minutes]);
   const schedErr = !f.send_start && !f.send_end && !f.batch_gap_minutes ? '' :
     !f.send_start || !f.send_end || !f.batch_gap_minutes ? 'Pick a start time, an end time and the time between batches.' :
@@ -57,17 +66,33 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
   const ftLen = String(f.first_text || '').length;
   const ftPlain = GSM.test(String(f.first_text || ''));
 
+  const SCHEDULE = ['send_start', 'send_end', 'batch_gap_minutes'];
+  const changed = Array.from(dirty).filter((k) => k !== 'generic' && k in f && String(f[k] ?? '') !== String(base[k] ?? ''));
   const save = async () => {
     if (schedErr) return;
-    setBusy(true);
-    try { await ccSend('patch', campaignUrl(c.campaign_code), f, token); reload(); } catch { /* toast */ } finally { setBusy(false); }
+    if (!changed.length) { setMsg({ ok: true, text: 'Nothing to save: no changes.' }); return; }
+    const keys = new Set(changed);
+    if (changed.some((k) => SCHEDULE.includes(k))) SCHEDULE.forEach((k) => keys.add(k)); // the schedule is checked as a set
+    if (keys.has('from_number')) keys.add('provider_number_id');
+    const body: Row = {}; keys.forEach((k) => { body[k] = f[k]; });
+    setBusy(true); setMsg(null);
+    try {
+      await ccSend('patch', campaignUrl(c.campaign_code), body, token);
+      setDirty((x) => { const n = new Set<string>(); if (x.has('generic')) n.add('generic'); return n; });
+      setMsg({ ok: true, text: `Saved (${keys.size} field${keys.size === 1 ? '' : 's'}).` });
+      reload();
+    } catch (e) { setMsg({ ok: false, text: `Not saved: ${errMsg(e, 'the server refused the change')}` }); } finally { setBusy(false); }
   };
+  const cancel = () => { setDirty(new Set()); setF(base); setGeneric(c.generic_company_name || ''); setMsg(null); reload(); };
   const pickNumber = (phone: string) => {
     const n = numbers?.find((x) => x.phone === phone);
-    setF((x) => ({ ...x, from_number: phone, provider_number_id: n?.id || '' }));
+    setF((x) => ({ ...x, from_number: phone, provider_number_id: n?.id || '' })); mark('from_number', 'provider_number_id'); setMsg(null);
   };
-  const listAction = async (body: Row) => { try { await ccSend('post', campaignUrl(c.campaign_code, '/lists'), body, token); reload(); } catch { /* toast */ } };
-  const approve = async () => { try { await ccSend('post', campaignUrl(c.campaign_code, '/generic-name'), { name: generic }, token); reload(); } catch { /* toast */ } };
+  const listAction = async (body: Row) => { try { await ccSend('post', campaignUrl(c.campaign_code, '/lists'), body, token); reload(); } catch (e) { setMsg({ ok: false, text: `List not changed: ${errMsg(e, 'the server refused it')}` }); } };
+  const approve = async () => {
+    try { await ccSend('post', campaignUrl(c.campaign_code, '/generic-name'), { name: generic }, token); setDirty((x) => { const n = new Set(x); n.delete('generic'); return n; }); setMsg({ ok: true, text: 'Name approved.' }); reload(); }
+    catch (e) { setMsg({ ok: false, text: `Name not approved: ${errMsg(e, 'the server refused it')}` }); }
+  };
 
   const w = d.website as Row | null;
   const buyer = d.buyer as Row | null;
@@ -206,7 +231,7 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
               <div className="space-y-1">
                 <div>Generic{co.website_mode && co.mode !== co.website_mode ? <span className="text-amber-700"> · website says {co.website_mode}, not synced yet</span> : null} · the AI uses an approved made-up name and never gives a website, phone, address or license.</div>
                 <div className="flex gap-2 items-center">
-                  <input className={input + ' max-w-xs'} value={generic} onChange={(e) => setGeneric(e.target.value)} placeholder="Generic company name" />
+                  <input className={input + ' max-w-xs'} value={generic} onChange={(e) => { setGeneric(e.target.value); mark('generic'); }} placeholder="Generic company name" />
                   <button className={btn} onClick={approve} disabled={!generic.trim()}>Approve name</button>
                   <span className="text-xs text-gray-500">{c.generic_name_approved_at ? `Approved by ${c.generic_name_approved_by}, ${etTime(c.generic_name_approved_at)}` : 'Not approved yet'}</span>
                 </div>
@@ -240,8 +265,10 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
         </section>
 
         <div className="flex gap-2 sticky bottom-0 bg-gray-50 py-3">
-          <button className={btnMain} onClick={save} disabled={busy || !!schedErr}>{busy ? 'Saving…' : 'Save changes'}</button>
-          <button className={btn} onClick={reload}>Cancel</button>
+          <button className={btnMain} onClick={save} disabled={busy || !!schedErr}>{busy ? 'Saving…' : changed.length ? `Save changes (${changed.length})` : 'Save changes'}</button>
+          <button className={btn} onClick={cancel} disabled={busy}>Cancel</button>
+          {msg && <span className={`text-sm self-center font-medium ${msg.ok ? 'text-green-700' : 'text-red-700'}`}>{msg.text}</span>}
+          {!msg && changed.length > 0 && <span className="text-sm self-center text-amber-700">Unsaved changes</span>}
           <span className="text-xs text-gray-500 self-center">Changing the first text, script, facts, company, booking or prompts asks for a new test before the campaign can be on.</span>
         </div>
       </div>
