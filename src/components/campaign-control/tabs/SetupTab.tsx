@@ -265,8 +265,8 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
           <div className="grid md:grid-cols-[minmax(0,22rem)_1fr] gap-4 items-start">
           <label className="text-sm block "><span className={label}>Buyer meets homeowners</span>
             <select className={input} value={f.meeting_mode || 'either'} onChange={(e) => set('meeting_mode', e.target.value)}>
-              <option value="in_person">In home only (e.g. Scott)</option>
-              <option value="phone">Virtual only (e.g. REA)</option>
+              <option value="in_person">In home only</option>
+              <option value="phone">Virtual only</option>
               <option value="either">Both</option>
             </select>
             <span className="block text-xs text-gray-500 mt-1">{!f.ai_appointments_on ? 'AI books is off: anyone who picks a time goes to George; no set time goes to the callers in Close.' : f.meeting_mode === 'phone' ? 'The AI books a call on the buyer\'s calendar and never offers a home visit.' : f.meeting_mode === 'in_person' ? 'The AI books a home visit on the buyer\'s calendar; a homeowner who will only do a call goes to George.' : 'The AI books on the buyer\'s calendar, home visit or call, whichever the homeowner wants.'}</span>
