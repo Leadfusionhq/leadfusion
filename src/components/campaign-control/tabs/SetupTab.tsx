@@ -20,7 +20,7 @@ function batches(start: string, end: string, gap: number): string[] {
   return out;
 }
 
-export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => void; goTab: (k: string) => void }) {
+export default function SetupTab({ d, reload, goTab, onUnsaved }: { d: Row; reload: () => void; goTab: (k: string) => void; onUnsaved?: (n: number) => void }) {
   const token = useToken();
   const c = d.campaign as Row;
   const [f, setF] = useState<Row>({});
@@ -43,7 +43,7 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
       send_start: (c.send_start || '').slice(0, 5), send_end: (c.send_end || '').slice(0, 5), batch_gap_minutes: c.batch_gap_minutes ?? '',
       send_days: c.send_windows?.[0]?.days || 'Mon-Sun', sunday_refresh: !!c.sunday_refresh, refresh_time: (c.refresh_time || '').slice(0, 5),
       script_id: c.script_id ?? '', knowledge_sheet_id: c.knowledge_sheet_id ?? '', is_appointments: !!c.is_appointments, ai_appointments_on: !!c.ai_appointments_on,
-      close_lead_source: c.close_lead_source || '', test_mode: !!c.test_mode,
+      close_lead_source: c.close_lead_source || '',
       meeting_mode: (d.booking as Row | null)?.meeting_mode || 'either',
     };
     setBase(fresh);
@@ -69,6 +69,14 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
 
   const SCHEDULE = ['send_start', 'send_end', 'batch_gap_minutes'];
   const changed = Array.from(dirty).filter((k) => k !== 'generic' && k in f && String(f[k] ?? '') !== String(base[k] ?? ''));
+  // Tell the page how many changes are unsaved, so switching tabs or turning the campaign on/off warns first; also warn on closing the browser tab.
+  useEffect(() => { onUnsaved?.(changed.length); }, [changed.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!changed.length) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [changed.length]);
   const save = async () => {
     if (schedErr) return;
     if (!changed.length) { setMsg({ ok: true, text: 'Nothing to save: no changes.' }); return; }
@@ -260,7 +268,7 @@ export default function SetupTab({ d, reload, goTab }: { d: Row; reload: () => v
           <div className="flex flex-wrap gap-4 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={!!f.is_appointments} onChange={(e) => set('is_appointments', e.target.checked)} /> Appointment campaign</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={!!f.ai_appointments_on} onChange={(e) => set('ai_appointments_on', e.target.checked)} /> AI books appointments (off = hand to Close)</label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={!!f.test_mode} onChange={(e) => set('test_mode', e.target.checked)} /> Test mode (texts only test phones)</label>
+            <div className="text-sm text-gray-600">Test mode: <b>{c.test_mode ? 'on (texts only test phones)' : 'off'}</b> · switch it with the Test mode button at the top of the page (saves at once).</div>
           </div>
           <div className="grid md:grid-cols-[minmax(0,22rem)_1fr] gap-4 items-start">
           <label className="text-sm block "><span className={label}>Buyer meets homeowners</span>
