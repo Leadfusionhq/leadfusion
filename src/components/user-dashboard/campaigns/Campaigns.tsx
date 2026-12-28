@@ -37,6 +37,7 @@ import { Menu, MenuItem, IconButton, Tooltip } from "@mui/material";
 import { toast } from "react-toastify";
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 
 // --- Types ---
 type Campaign = {
@@ -209,6 +210,9 @@ export default function CampaignTable() {
 
   const router = useRouter();
   const token = useSelector((state: RootState) => state.auth.token);
+  // Dec 27 2026: buyers can delete their own campaigns that have no leads yet (server enforces it)
+  const [campaignToDelete, setCampaignToDelete] = useState<Campaign | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const fetchCampaigns = useCallback(
     async (pageNumber: number, pageSize: number, search?: string) => {
@@ -393,10 +397,32 @@ export default function CampaignTable() {
         <ActionMenu
           onView={() => router.push(`/dashboard/campaigns/${row.original._id}`)}
           onEdit={() => router.push(`/dashboard/campaigns/${row.original._id}/edit`)}
+          onDelete={() => setCampaignToDelete(row.original)}
         />
       ),
     }
   ], [router]);
+
+  const confirmDelete = async () => {
+    if (!campaignToDelete || deleting) return;
+    setDeleting(true);
+    try {
+      const response = (await axiosWrapper(
+        "delete",
+        CAMPAIGNS_API.DELETE_CAMPAIGN.replace(':campaignId', campaignToDelete._id),
+        {},
+        token ?? undefined
+      )) as { message?: string };
+      toast.success(response?.message || 'Campaign deleted');
+      setCampaignToDelete(null);
+      fetchCampaigns(pagination.pageIndex + 1, pagination.pageSize, debouncedGlobalFilter);
+    } catch (err: any) {
+      toast.error(err?.message || 'Could not delete the campaign');
+      setCampaignToDelete(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const table = useReactTable({
     data: campaigns,
@@ -667,11 +693,19 @@ export default function CampaignTable() {
         </div>
 
       </div>
+
+      <ConfirmDialog
+        open={!!campaignToDelete}
+        title="Delete Campaign"
+        message={`Delete "${campaignToDelete?.name || 'this campaign'}"? This can't be undone. Campaigns that have already received leads can't be deleted; pause them instead.`}
+        onConfirm={confirmDelete}
+        onCancel={() => setCampaignToDelete(null)}
+      />
     </div>
   );
 }
 
-const ActionMenu = ({ onView, onEdit }: { onView: () => void, onEdit: () => void }) => {
+const ActionMenu = ({ onView, onEdit, onDelete }: { onView: () => void, onEdit: () => void, onDelete: () => void }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => setAnchorEl(e.currentTarget);
@@ -705,6 +739,9 @@ const ActionMenu = ({ onView, onEdit }: { onView: () => void, onEdit: () => void
         </MenuItem>
         <MenuItem onClick={() => { onEdit(); handleClose(); }} disableRipple className="text-sm font-medium text-gray-700 gap-2 hover:bg-gray-50 py-2">
           <Edit2 size={16} className="text-gray-400" /> Edit Campaign
+        </MenuItem>
+        <MenuItem onClick={() => { onDelete(); handleClose(); }} disableRipple className="text-sm font-medium text-red-600 gap-2 hover:bg-red-50 py-2">
+          <Trash2 size={16} className="text-red-400" /> Delete
         </MenuItem>
       </Menu>
     </>
