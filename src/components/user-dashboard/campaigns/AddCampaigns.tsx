@@ -3,6 +3,7 @@
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import { toast } from "react-toastify";
 import { useEffect, useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 
 import axiosWrapper from "@/utils/api";
 import { CAMPAIGNS_API, LOCATION_API } from "@/utils/apiUrl";
@@ -36,6 +37,7 @@ const AddNewCampaign = () => {
   const [activeDeliveryTab, setActiveDeliveryTab] = useState<"method" | "schedule" | "other">("method");
   const [formKey, setFormKey] = useState(Date.now());
   const [isEditMode, setIsEditMode] = useState(false);
+  const router = useRouter();
 
   // Fresh initial values for each form instance
   const [currentInitialValues, setCurrentInitialValues] = useState(() => {
@@ -224,14 +226,20 @@ const AddNewCampaign = () => {
       const response = (await axiosWrapper("post", CAMPAIGNS_API.CREATE_CAMPAIGN, cleanedValues, token ?? undefined)) as {
         message?: string;
         details?: { message: string }[];
+        result?: { _id?: string };
       };
       
       console.log("Campaign created successfully:", response);
-      toast.success(response?.message || "Campaign added successfully!");
+      toast.success("Campaign saved. You can keep editing it here, including connecting a booking calendar on Delivery.");
       
-      // Reset form and state completely after successful submission
       resetForm();
-      resetToAddMode(); // This will reset everything to fresh state
+      // Dec 27 2026: open the saved campaign instead of a blank form, so the buyer sees it was saved
+      const newId = response?.result?._id;
+      if (newId) {
+        router.replace(`/dashboard/campaigns/${newId}/edit`);
+        return;
+      }
+      router.replace("/dashboard/campaigns");
       
     } catch (err) {
       console.error("Error saving campaign:", err);
