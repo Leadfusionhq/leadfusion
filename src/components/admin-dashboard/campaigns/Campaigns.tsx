@@ -42,7 +42,7 @@ import {
 import { toast } from 'react-toastify';
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { Menu, MenuItem, IconButton, Popover, Tooltip } from "@mui/material"; // Keeping MUI for complex menus/popovers if preferred, or could switch to pure custom
-import { STATUS, LEAD_TYPE } from "@/constants/enums";
+import { STATUS, LEAD_TYPE, leadTypeLabel } from "@/constants/enums";
 import useDebounce from '@/hooks/useDebounce';
 
 // --- Types ---
@@ -207,7 +207,7 @@ const MobileCampaignCard = ({ campaign, onDelete }: { campaign: Campaign; onDele
       <div className="grid grid-cols-3 gap-2 text-[10px] text-gray-500 mb-3">
         <div>
           <p className="text-gray-400">Type</p>
-          <p className="font-medium text-gray-700 capitalize">{campaign.lead_type?.toLowerCase() || "--"}</p>
+          <p className="font-medium text-gray-700">{leadTypeLabel(campaign.lead_type) || "--"}</p>
         </div>
         <div>
           <p className="text-gray-400">State</p>
@@ -512,7 +512,7 @@ export default function CampaignTable() {
       cell: ({ row }) => (
         <div className="flex items-center gap-1.5">
           <Users size={14} className="text-gray-400" />
-          <span className="text-sm text-gray-700 capitalize">{row.original.lead_type.toLowerCase().replace('_', ' ')}</span>
+          <span className="text-sm text-gray-700">{leadTypeLabel(row.original.lead_type)}</span>
         </div>
       )
     },
@@ -858,7 +858,7 @@ export default function CampaignTable() {
               className="w-full rounded-lg border-gray-200 text-sm focus:border-black focus:ring-black"
             >
               <option value="">All Types</option>
-              {Object.values(LEAD_TYPE).map(t => <option key={t} value={t}>{t.replace('_', ' ')}</option>)}
+              {Object.values(LEAD_TYPE).map(t => <option key={t} value={t}>{leadTypeLabel(t)}</option>)}
             </select>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import React from "react";
 import { FormikInput, FormikSelect, FormikRadio } from "@/components/form";
-import { STATUS, LEAD_TYPE, EXCLUSIVITY, LANGUAGE, PAYMENT_TYPE } from "@/constants/enums";
+import { STATUS, LEAD_TYPE, EXCLUSIVITY, LANGUAGE, PAYMENT_TYPE, leadTypeLabel } from "@/constants/enums";
 import { Field, ErrorMessage } from "formik";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
@@ -36,10 +36,10 @@ const CampaignBasicInfo: React.FC<Props> = ({ values, setFieldValue, isEditMode 
 
         <FormikSelect
           name="lead_type"
-          label="Lead Type *"
-          options={Object.entries(LEAD_TYPE).map(([key, value]) => ({
+          label="Product *"
+          options={Object.values(LEAD_TYPE).map((value) => ({
             value,
-            label: key.replace("_", " "),
+            label: leadTypeLabel(value),
           }))}
 
         />
