@@ -113,6 +113,7 @@ export const LF_ADMIN_API = {
   CRM_DELIVERIES: `${LF_ADMIN_BASE}/crm/deliveries`,
   CRM_RESEND: `${LF_ADMIN_BASE}/crm/deliveries/:id/resend`,
   // Campaign Control
+  OUTREACH_SNAPSHOT: `${LF_ADMIN_BASE}/outreach-snapshot`,
   CC_OVERVIEW: `${LF_ADMIN_BASE}/cc/overview`,
   CC_APPOINTMENTS: `${LF_ADMIN_BASE}/cc/appointments`,
   CC_SENDIVO_NUMBERS: `${LF_ADMIN_BASE}/cc/sendivo-numbers`,
