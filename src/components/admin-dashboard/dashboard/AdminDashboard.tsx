@@ -10,6 +10,7 @@ import axiosWrapper from "@/utils/api";
 import { API_URL, BILLING_API, LEADS_API, DASHBOARD_API } from "@/utils/apiUrl";
 import { RootState } from '@/redux/store';
 import { Activity, AlertCircle } from 'lucide-react'
+import OutreachSnapshot from './OutreachSnapshot';
 interface DashboardStats {
   totalUsers: number;
   activeUsers: number;
@@ -305,6 +306,9 @@ export default function AdminDashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Outreach snapshot: texts sent, AI and call center appointments */}
+      <OutreachSnapshot token={token} />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6 mb-4 sm:mb-6 md:mb-8">
