@@ -43,7 +43,7 @@ export default function ActivityTab({ code }: { code: string }) {
             {[
               ['First texts sent', num(t.first_texts), `${num(t.first_delivered)} delivered${t.first_texts ? ` (${pct(t.first_delivered, t.first_texts)})` : ''}`],
               ['Failed (all texts)', num(t.all_failed), t.all_sent ? `${pct(t.all_failed, t.all_sent)} of ${num(t.all_sent)} sent` : 'undeliverable, expired or rejected'],
-              ['Homeowners who replied', num(t.replied), firstDelivered ? `${pct(t.replied, firstDelivered)} of delivered first texts · ${num(t.inbound)} texts in` : `${num(t.inbound)} texts in`],
+              ['Homeowners who replied (not STOP)', num(t.replied), firstDelivered ? `${pct(t.replied, firstDelivered)} of delivered first texts · ${num(t.inbound)} texts in` : `${num(t.inbound)} texts in`],
               ['Appointments', num(t.appointments), 'booked in range'],
               ['Sent to Close', num(t.sent_to_close), 'quiet or asked for a person'],
               ['Opted out', num(t.opted_out), 'STOP or similar'],
@@ -55,7 +55,7 @@ export default function ActivityTab({ code }: { code: string }) {
               <thead className="text-gray-600"><tr><th className="text-left font-medium py-1">Kind</th>{COLS.map(([, l]) => <th key={l} className="text-right font-medium py-1">{l}</th>)}</tr></thead>
               <tbody>{(d.texts || []).map((r: Row) => <tr key={r.kind} className="border-t"><td className="py-1">{r.kind}</td>{COLS.map(([k]) => <td key={k} className="py-1 text-right">{num(r[k])}</td>)}</tr>)}</tbody>
             </table>
-            <p className="text-xs text-gray-500">{d.source === 'sendivo' ? 'Read from Sendivo\'s own log for this campaign\'s number, so delivery results are right even if our delivery reports stop. ' : ''}Undeliverable = the carrier could not deliver it. Expired = never confirmed in time. Rejected = turned down before sending. Replies to homeowners = our texts (script or AI) to someone who had texted us. Test phones are left out.</p>
+            <p className="text-xs text-gray-500">{d.source === 'sendivo' ? 'Read from Sendivo\'s own log for this campaign\'s number, so delivery results are right even if our delivery reports stop. ' : ''}Undeliverable = the carrier could not deliver it. Expired = never confirmed in time. Rejected = turned down before sending. Replies to homeowners = our texts (script or AI) to someone who had texted us. Sendivo's automatic unsubscribe confirmations are left out (their cost is still counted). Test phones are left out.</p>
             {d.note && <p className="text-xs text-amber-700">{d.note}</p>}
           </div>
           <div className={card + ' space-y-2'}>
