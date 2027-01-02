@@ -5,7 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useToken, btn, input } from '@/components/lf-admin/LfTable';
 import { ccGet, campaignUrl, Row, RANGES, RangeKey, rangeFor, money, num, etTime, card, h2 } from '../cc';
 
-const COLS: [string, string][] = [['tried', 'Tried'], ['refused', 'Refused'], ['accepted', 'Accepted'], ['delivered', 'Delivered'], ['undeliverable', 'Undeliverable'], ['pending', 'Pending']];
+const COLS: [string, string][] = [['sent', 'Sent'], ['delivered', 'Delivered'], ['undeliverable', 'Undeliverable'], ['expired', 'Expired'], ['rejected', 'Rejected'], ['pending', 'No result yet']];
+const pct = (a: number | null | undefined, b: number | null | undefined) => (a == null || !b ? '' : `${Math.round((1000 * a) / b) / 10}%`);
 const per = (cost: number | null, n: number | null) => (cost == null || !n ? '—' : money(cost / n));
 
 export default function ActivityTab({ code }: { code: string }) {
@@ -21,9 +22,9 @@ export default function ActivityTab({ code }: { code: string }) {
   }, [code, rk, custom, token]);
   useEffect(() => { load(); }, [load]);
 
-  const t = d?.totals || {};
-  const firstDelivered = d?.texts?.find((x: Row) => x.kind === 'First texts')?.delivered;
-  const delivered = (d?.texts || []).reduce((s: number, x: Row) => s + (x.delivered || 0), 0);
+  const t: Row = d?.totals || {};
+  const firstDelivered = t.first_delivered;
+  const delivered = t.all_delivered || 0;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-1 items-end">
@@ -38,10 +39,11 @@ export default function ActivityTab({ code }: { code: string }) {
       {!d && !err && <div className="text-sm text-gray-500">Loading…</div>}
       {d && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
             {[
-              ['First texts sent', num(t.first_texts), `daily cap ${num(t.cap)}`],
-              ['Replied', num(t.replied), firstDelivered ? `${Math.round((100 * (t.replied || 0)) / firstDelivered)}% of delivered first texts` : ''],
+              ['First texts sent', num(t.first_texts), `${num(t.first_delivered)} delivered${t.first_texts ? ` (${pct(t.first_delivered, t.first_texts)})` : ''}`],
+              ['Failed (all texts)', num(t.all_failed), t.all_sent ? `${pct(t.all_failed, t.all_sent)} of ${num(t.all_sent)} sent` : 'undeliverable, expired or rejected'],
+              ['Homeowners who replied', num(t.replied), firstDelivered ? `${pct(t.replied, firstDelivered)} of delivered first texts · ${num(t.inbound)} texts in` : `${num(t.inbound)} texts in`],
               ['Appointments', num(t.appointments), 'booked in range'],
               ['Sent to Close', num(t.sent_to_close), 'quiet or asked for a person'],
               ['Opted out', num(t.opted_out), 'STOP or similar'],
@@ -53,7 +55,8 @@ export default function ActivityTab({ code }: { code: string }) {
               <thead className="text-gray-600"><tr><th className="text-left font-medium py-1">Kind</th>{COLS.map(([, l]) => <th key={l} className="text-right font-medium py-1">{l}</th>)}</tr></thead>
               <tbody>{(d.texts || []).map((r: Row) => <tr key={r.kind} className="border-t"><td className="py-1">{r.kind}</td>{COLS.map(([k]) => <td key={k} className="py-1 text-right">{num(r[k])}</td>)}</tr>)}</tbody>
             </table>
-            <p className="text-xs text-gray-500">Refused = the provider turned it down. Accepted = taken by the provider. Pending = queued or sent, no delivery report yet. Sunday refresh = our texts that aren&apos;t the first text or a follow-up.</p>
+            <p className="text-xs text-gray-500">{d.source === 'sendivo' ? 'Read from Sendivo\'s own log for this campaign\'s number, so delivery results are right even if our delivery reports stop. ' : ''}Undeliverable = the carrier could not deliver it. Expired = never confirmed in time. Rejected = turned down before sending. Replies to homeowners = our texts (script or AI) to someone who had texted us. Test phones are left out.</p>
+            {d.note && <p className="text-xs text-amber-700">{d.note}</p>}
           </div>
           <div className={card + ' space-y-2'}>
             <h2 className={h2}>Costs</h2>
@@ -62,12 +65,11 @@ export default function ActivityTab({ code }: { code: string }) {
               <tbody>
                 <tr className="border-t"><td className="py-1">Text segments (Sendivo, billed){d.costs.text.note ? <span className="text-xs text-amber-700"> · {d.costs.text.note}</span> : null}</td><td className="py-1 text-right">{num(d.costs.text.segments)}</td><td className="py-1 text-right">{money(d.costs.text.cost)}</td></tr>
                 <tr className="border-t"><td className="py-1">AI (tokens used: in {num(d.costs.ai.tokens_in)} · out {num(d.costs.ai.tokens_out)})</td><td className="py-1 text-right">{num((d.costs.ai.tokens_in || 0) + (d.costs.ai.tokens_out || 0))}</td><td className="py-1 text-right">{money(d.costs.ai.cost)}</td></tr>
-                <tr className="border-t"><td className="py-1">Data (homeowner records used)</td><td className="py-1 text-right">{num(d.costs.data.records)}</td><td className="py-1 text-right">{money(d.costs.data.cost)}</td></tr>
                 <tr className="border-t font-semibold"><td className="py-1">Total</td><td /><td className="py-1 text-right">{money(d.costs.total)}</td></tr>
               </tbody>
             </table>
             <p className="text-sm">Per appointment {per(d.costs.total, t.appointments)} · per lead to Close {per(d.costs.total, t.sent_to_close)} · per 1,000 delivered {delivered ? money((d.costs.total ?? 0) / delivered * 1000) : '—'}</p>
-            <p className="text-xs text-gray-500">Text costs come from Sendivo&apos;s own billing per message. AI and data costs show once their rates are set on the server.</p>
+            <p className="text-xs text-gray-500">Text costs come from Sendivo&apos;s own billing per message. AI cost shows once its rate is set on the server.</p>
           </div>
           <div className={card + ' space-y-2'}>
             <h2 className={h2}>Latest events</h2>
