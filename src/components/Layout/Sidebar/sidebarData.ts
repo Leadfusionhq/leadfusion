@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Upload,
   Search,
-  Rocket,
   CreditCard,
   Archive,
   SlidersHorizontal,
@@ -18,7 +17,9 @@ import {
   BookOpen,
   Wrench,
   Contact,
-  ListChecks
+  ListChecks,
+  MessageSquareText,
+  LifeBuoy
 } from 'lucide-react';
 
 export const adminSidebarItems: SidebarItem[] = [
@@ -30,130 +31,121 @@ export const adminSidebarItems: SidebarItem[] = [
     category: 'Main'
   },
   {
-    id: 'user-management',
-    name: 'User Management',
-    icon: Users,
-    link: '/admin/user-management',
-    pathCombinations: [
-      '/admin/user-management',
-      '/admin/user-management/new',
-    ],
-    category: 'Management'
-  },
-  {
-    id: 'campaigns',
+    id: 'group-campaigns',
     name: 'Campaigns',
     icon: Megaphone,
-    link: '/admin/campaigns',
-    pathCombinations: [
-      '/admin/campaigns/edit',
-      '/admin/campaigns/add',
+    link: '',
+    child: [
+      {
+        id: 'campaigns',
+        name: 'All Campaigns',
+        icon: Megaphone,
+        link: '/admin/campaigns',
+        pathCombinations: ['/admin/campaigns/edit', '/admin/campaigns/add'],
+      },
+      {
+        id: 'campaign-control',
+        name: 'Campaign Control',
+        icon: SlidersHorizontal,
+        link: '/admin/campaign-control',
+      },
+      {
+        id: 'crm-deliveries',
+        name: 'CRM Deliveries',
+        icon: Send,
+        link: '/admin/crm-deliveries',
+      },
+      {
+        id: 'archive',
+        name: 'Archive',
+        icon: Archive,
+        link: '/admin/archive',
+      },
     ],
-    category: 'Management'
-  },
-  {
-    id: 'campaign-control',
-    name: 'Campaign Control',
-    icon: SlidersHorizontal,
-    link: '/admin/campaign-control',
-    category: 'Management'
-  },
-  {
-    id: 'crm-deliveries',
-    name: 'CRM Deliveries',
-    icon: Send,
-    link: '/admin/crm-deliveries',
-    category: 'Management'
-  },
-  {
-    id: 'archive',
-    name: 'Archive',
-    icon: Archive,
-    link: '/admin/archive',
-    category: 'Management'
   },
   {
     id: 'leads',
     name: 'Leads',
     icon: Target,
     link: '/admin/leads',
-    pathCombinations: [
-      '/admin/leads/edit',
-      '/admin/leads/add',
+    pathCombinations: ['/admin/leads/edit', '/admin/leads/add'],
+  },
+  {
+    id: 'group-texting',
+    name: 'Texting',
+    icon: MessageSquareText,
+    link: '',
+    child: [
+      {
+        id: 'homeowners',
+        name: 'Homeowners',
+        icon: Contact,
+        link: '/admin/homeowners',
+      },
+      {
+        id: 'lists',
+        name: 'Lists',
+        icon: ListChecks,
+        link: '/admin/lists',
+      },
+      {
+        id: 'upload-csv',
+        name: 'Upload CSV',
+        icon: Upload,
+        link: '/import-csv',
+      },
+      {
+        id: 'knowledge-base',
+        name: 'Knowledge Base',
+        icon: BookOpen,
+        link: '/admin/knowledge-base',
+      },
+      {
+        id: 'lf-admin',
+        name: 'Admin',
+        icon: Wrench,
+        link: '/admin/lf-admin',
+      },
     ],
-    category: 'Management'
-  },
-
-  {
-    id: 'chats',
-    name: 'Chats',
-    icon: MessageSquare,
-    link: '/admin/chats',
-    category: 'Communication'
   },
   {
-    id: 'faq',
-    name: 'FAQs',
-    icon: MessageCircleQuestion,
-    link: '/admin/faq',
-    category: 'Communication'
+    id: 'user-management',
+    name: 'User Management',
+    icon: Users,
+    link: '/admin/user-management',
+    pathCombinations: ['/admin/user-management', '/admin/user-management/new'],
   },
   {
-    id: 'setting-support',
-    name: 'Setting & Supports',
-    icon: Settings,
-    link: '/admin/setting-support',
-    category: 'System'
-  },
-  {
-    id: 'upload-csv',
-    name: 'Upload CSV',
-    icon: Upload,
-    link: '/import-csv',
-    category: 'Tools'
-  },
-
-  {
-    id: 'homeowners',
-    name: 'Homeowners',
-    icon: Contact,
-    link: '/admin/homeowners',
-    category: 'Texting'
-  },
-  {
-    id: 'lists',
-    name: 'Lists',
-    icon: ListChecks,
-    link: '/admin/lists',
-    category: 'Texting'
-  },
-  {
-    id: 'knowledge-base',
-    name: 'Knowledge Base',
-    icon: BookOpen,
-    link: '/admin/knowledge-base',
-    category: 'Texting'
-  },
-  {
-    id: 'lf-admin',
-    name: 'Admin',
-    icon: Wrench,
-    link: '/admin/lf-admin',
-    category: 'Texting'
+    id: 'group-support',
+    name: 'Support',
+    icon: LifeBuoy,
+    link: '',
+    child: [
+      {
+        id: 'chats',
+        name: 'Chats',
+        icon: MessageSquare,
+        link: '/admin/chats',
+      },
+      {
+        id: 'faq',
+        name: 'FAQs',
+        icon: MessageCircleQuestion,
+        link: '/admin/faq',
+      },
+      {
+        id: 'setting-support',
+        name: 'Setting & Supports',
+        icon: Settings,
+        link: '/admin/setting-support',
+      },
+    ],
   },
   {
     id: 'search',
     name: 'Search',
     icon: Search,
     link: '/search',
-    category: 'System'
-  },
-  {
-    id: 'supacampaign',
-    name: 'SupaCampaign',
-    icon: Rocket,
-    link: '/supacampaign',
-    category: 'Tools'
   },
 ];
 
